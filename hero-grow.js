@@ -405,8 +405,9 @@ async function init() {
 
   // --- the way out (being tried on lab/hero-morph.html): the meadow and the stone give way to a line drawing of the
   //     two pyramids (hidden edges dashed, square anchors at the corners), which turns to face front; the outline of the
-  //     two fronts draws on and then flows, point by point, into the serif M of the introduction (the blueprint in
-  //     index.html), landing exactly where the introduction's first shot shows it, with its guides, fill and handles.
+  //     two fronts draws on with the M's own anchors sitting on its five corners; the corners split into the anchors of
+  //     the serif M of the introduction (the blueprint in index.html) and travel to their places, handles growing out
+  //     of them, landing exactly where the introduction's first shot shows the M, with its guides and fill.
   //     morph runs 0 to 1. The lines are SVG, drawn from the pyramids' real corners every frame, so the hand-over from
   //     the 3D scene has no seam.
   let morph = 0, morphDirty = false, svg = null, svgOn = false, stoneOp = 1, floorY = -1, floorA = -1;
@@ -421,30 +422,12 @@ async function init() {
   const bpCmds = [...BP.matchAll(/([MLC])([^MLCZ]*)/g)].map((m) => [m[1], m[2].trim().split(/[\s,]+/).map(Number)]);
   const bpAnchors = bpCmds.map(([, n]) => [n[n.length - 2], n[n.length - 1]]);
   const bpHandles = []; bpCmds.forEach(([c, n], i) => { if (c === "C") { const a = bpAnchors[i - 1], b = bpAnchors[i]; bpHandles.push([a, [n[0], n[1]]], [b, [n[2], n[3]]]); } });
-  // The outline as points, walked from the bottom left corner up the left side, so it lines up with the pyramids'
-  // outline (left foot, up to the apex, down to the valley, up the second apex, down, and back along the base).
-  const morphPts = (() => {
-    const raw = []; let cur = null;
-    for (const [c, n] of bpCmds) {
-      if (c !== "C") { cur = [n[0], n[1]]; raw.push(cur); continue; }
-      const p0 = cur; for (let i = 1; i <= 16; i++) { const t = i / 16, u = 1 - t; raw.push([u * u * u * p0[0] + 3 * u * u * t * n[0] + 3 * u * t * t * n[2] + t * t * t * n[4], u * u * u * p0[1] + 3 * u * u * t * n[1] + 3 * u * t * t * n[3] + t * t * t * n[5]]); }
-      cur = [n[4], n[5]];
-    }
-    const walk = [raw[0], ...raw.slice(1).reverse(), raw[0]];
-    const dense = []; for (let i = 0; i < walk.length - 1; i++) { const a = walk[i], b = walk[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5)); for (let j = 0; j < n; j++) dense.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); }
-    const near = (q, from) => { let best = from, bd = Infinity; for (let i = from; i < dense.length; i++) { const d = Math.hypot(dense[i][0] - q[0], dense[i][1] - q[1]); if (d < bd) { bd = d; best = i; } } return best; };
-    const k1 = near([22, 0], 0), k2 = near([63, 66.7], k1), k3 = near([98, 0], k2), k4 = near([113, 100], k3), cuts = [0, k1, k2, k3, k4, dense.length];
-    const TOTAL = 280, pieces = [];
-    for (let i = 0; i < 5; i++) {
-      const sub = dense.slice(cuts[i], cuts[i + 1] + 1); if (i === 4) sub.push(dense[0]);
-      const n = Math.max(6, Math.round(TOTAL * (cuts[i + 1] - cuts[i]) / dense.length)), out = [];
-      for (let j = 0; j < n; j++) out.push(sub[Math.min(sub.length - 1, Math.round(j / n * (sub.length - 1)))]);
-      pieces.push(out);
-    }
-    return pieces;                                                               // five runs: the left side, the left diagonal, the right diagonal, the right side, the bottom
-  })();
-  // Each anchor of the M rides the point of the flowing outline that ends up on it.
-  const anchorAt = bpAnchors.map((a) => { let best = [0, 0], bd = Infinity; morphPts.forEach((piece, r) => piece.forEach((q, j) => { const d = Math.hypot(q[0] - a[0], q[1] - a[1]); if (d < bd) { bd = d; best = [r, j]; } })); return best; });
+  // Which corner of the two pyramid fronts each anchor of the M starts on (0 left foot, 1 left apex, 2 valley,
+  // 3 right apex, 4 right foot). Walked in the M's own order, the anchors then trace the two triangles and their base:
+  // left foot, along the base to the valley, up to the left apex, down, up to the right apex, down, along the base to
+  // the right foot, up to the right apex, down to the valley, up to the left apex and down to the left foot. Each
+  // corner then splits into the anchors of its part of the letter (the apexes into the serifs and the stem tops).
+  const BP_FROM = [0, 2, 2, 2, 1, 2, 2, 3, 2, 2, 2, 4, 4, 4, 3, 3, 3, 3, 2, 1, 1, 1, 1, 0, 0];
   function setMorph(t) {
     morph = Math.max(0, Math.min(1, t)); uScale.value = 1 - smooth(seg(morph, 0, 0.3));
     const op = stoneOp = 1 - smooth(seg(morph, 0.05, 0.35)), flat = smooth(seg(morph, 0.6, 0.95));
@@ -470,29 +453,32 @@ async function init() {
       }
       shots.push(s2);
     }
-    const outl = smooth(seg(t, 0.44, 0.58)), k = smooth(seg(t, 0.58, 0.86)), pts = smooth(seg(t, 0.62, 0.72)) * (1 - smooth(seg(t, 0.9, 1))), fin = smooth(seg(t, 0.82, 1));
+    const outl = smooth(seg(t, 0.44, 0.58)), k = smooth(seg(t, 0.58, 0.86)), pts = smooth(seg(t, 0.46, 0.56)) * (1 - smooth(seg(t, 0.9, 1))), fin = smooth(seg(t, 0.82, 1));
     if (outl > 0.001) {
       // Where the introduction's M sits on this panel (the panel and the introduction's card are the same size and place).
       const sc = H / SHOT.h, x0 = SHOT.f[0] - SHOT.a[0] * (SHOT.h * W / H), y0 = SHOT.f[1] - SHOT.a[1] * SHOT.h, toPx = (q) => [(q[0] - x0) * sc, (q[1] - y0) * sc];
-      // The outline of the two fronts: left foot, apex, valley, apex, right foot, and back along the base.
-      const L0 = shots[0][1], A1 = shots[0][0], V = [(shots[0][2][0] + shots[1][1][0]) / 2, (shots[0][2][1] + shots[1][1][1]) / 2], A2 = shots[1][0], R0 = shots[1][2];
-      const runs = [[L0, A1], [A1, V], [V, A2], [A2, R0], [R0, L0]];
-      let d = ""; const now = morphPts.map(() => []);
-      morphPts.forEach((piece, r) => { const [a, b] = runs[r]; piece.forEach((q, j) => { const u = j / piece.length, src = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], dst = toPx(q), x = src[0] + (dst[0] - src[0]) * k, y = src[1] + (dst[1] - src[1]) * k; now[r].push([x, y]); d += (d ? " L" : "M") + f1(x) + " " + f1(y); }); });
+      // The five corners of the two fronts: left foot, left apex, valley, right apex, right foot.
+      const corner = [shots[0][1], shots[0][0], [(shots[0][2][0] + shots[1][1][0]) / 2, (shots[0][2][1] + shots[1][1][1]) / 2], shots[1][0], shots[1][2]];
+      // Every anchor of the M starts on its corner and travels to its place; handles grow out of their anchors.
+      const P = bpAnchors.map((a, i) => { const s0 = corner[BP_FROM[i]], e = toPx(a); return [s0[0] + (e[0] - s0[0]) * k, s0[1] + (e[1] - s0[1]) * k]; });
+      const hp = (i, c) => [P[i][0] + (c[0] - bpAnchors[i][0]) * sc * k, P[i][1] + (c[1] - bpAnchors[i][1]) * sc * k];
+      let d = "";
+      bpCmds.forEach(([c, n], i) => {
+        if (c === "M") d += `M${f1(P[i][0])} ${f1(P[i][1])}`;
+        else if (c === "L") d += ` L${f1(P[i][0])} ${f1(P[i][1])}`;
+        else { const c1 = hp(i - 1, [n[0], n[1]]), c2 = hp(i, [n[2], n[3]]); d += ` C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} ${f1(P[i][0])} ${f1(P[i][1])}`; }
+      });
       d += " Z";
       const hx = ink.match(/[0-9a-f]{2}/gi), rgb = hx && hx.length >= 3 ? hx.slice(0, 3).map((h) => parseInt(h, 16)).join(",") : "31,28,28", alpha = 1 - 0.68 * fin, sw = 1.5 - 0.5 * fin;
-      const exact = smooth(seg(t, 0.93, 1)), g = `<g transform="matrix(${sc.toFixed(4)} 0 0 ${sc.toFixed(4)} ${f1(-x0 * sc)} ${f1(-y0 * sc)})">`;
+      const g = `<g transform="matrix(${sc.toFixed(4)} 0 0 ${sc.toFixed(4)} ${f1(-x0 * sc)} ${f1(-y0 * sc)})">`;
       // the guides and the faint fill of the introduction's blueprint
       if (fin > 0.001) out += `${g}<path d="${BP_GUIDES}" fill="none" stroke="rgb(${rgb})" stroke-opacity="${(0.32 * 0.4 * fin).toFixed(3)}" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="${BP}" fill="rgb(${rgb})" fill-opacity="${(0.04 * fin).toFixed(3)}" stroke="none"/></g>`;
-      out += `<path d="${d}" fill="none" stroke="rgb(${rgb})" stroke-opacity="${(alpha * (1 - exact)).toFixed(3)}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - outl).toFixed(4)}"/>`;
-      if (exact > 0.001) out += `${g}<path d="${BP}" fill="none" stroke="rgb(${rgb})" stroke-opacity="${(alpha * exact).toFixed(3)}" stroke-width="1" vector-effect="non-scaling-stroke"/></g>`;
-      // the M's own bezier handles and anchors come in as the curves form, then settle away as the introduction starts
+      out += `<path d="${d}" fill="none" stroke="rgb(${rgb})" stroke-opacity="${alpha.toFixed(3)}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - outl).toFixed(4)}"/>`;
       if (pts > 0.001) {
-        // anchors ride the outline as it flows; the handles grow out of them as the curves take shape
-        const at = (i) => { const [r, j] = anchorAt[i], q = now[r][j], end = toPx(morphPts[r][j]), dst = toPx(bpAnchors[i]); return [q[0] + (dst[0] - end[0]) * k, q[1] + (dst[1] - end[1]) * k]; } /* on the line, landing exactly on the anchor */, A = bpAnchors.map((_, i) => at(i)), hs = sc * k, r2 = 0.9 * sc, sq = 2 * sc;
-        out += `<g opacity="${pts.toFixed(3)}" stroke-width="1">`;
-        bpHandles.forEach(([a, c]) => { const i = bpAnchors.indexOf(a), p = A[i], q = [p[0] + (c[0] - a[0]) * hs, p[1] + (c[1] - a[1]) * hs]; out += `<path d="M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}" stroke="${acc}"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${r2.toFixed(1)}" fill="${paper}" stroke="${acc}"/>`; });
-        for (const p of A) out += `<rect x="${f1(p[0] - sq / 2)}" y="${f1(p[1] - sq / 2)}" width="${sq.toFixed(1)}" height="${sq.toFixed(1)}" fill="${paper}" stroke="rgb(${rgb})"/>`;
+        const r2 = Math.max(2.5, 0.9 * sc), sq = Math.max(7, 2 * sc);
+        out += `<g stroke-width="1">`;
+        if (k > 0.001) bpHandles.forEach(([a, c]) => { const i = bpAnchors.indexOf(a), q = hp(i, c); out += `<g opacity="${(pts * k).toFixed(3)}"><path d="M${f1(P[i][0])} ${f1(P[i][1])}L${f1(q[0])} ${f1(q[1])}" stroke="${acc}"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${r2.toFixed(1)}" fill="${paper}" stroke="${acc}"/></g>`; });
+        for (const p of P) out += `<rect x="${f1(p[0] - sq / 2)}" y="${f1(p[1] - sq / 2)}" width="${sq.toFixed(1)}" height="${sq.toFixed(1)}" fill="${paper}" stroke="rgb(${rgb})" opacity="${pts.toFixed(3)}"/>`;
         out += `</g>`;
       }
     }
