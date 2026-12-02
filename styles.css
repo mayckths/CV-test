@@ -143,7 +143,7 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 .hero-role { position: absolute; font: 400 italic clamp(26px, 3.6vw, 56px)/1 var(--serif); letter-spacing: -0.01em; max-width: 8em; }
 .hero-role:nth-child(1) { right: 75%; top: 60%; text-align: right; transform: translateY(calc((1 - var(--hp, 0)) * 60px)); }
 .hero-role:nth-child(2) { left: 75%; bottom: 60%; transform: translateY(calc((1 - var(--hp, 0)) * -60px)); }
-/* ?flow (a preview): the hero's way out. The hero stays pinned for another stretch while the pyramids turn into the
+/* The flow (the default, set on html unless motion is reduced): the hero's way out. The hero stays pinned for another stretch while the pyramids turn into the
    introduction's M (hero-grow.js), then fades away over the introduction, which has slid in underneath it and pinned
    in exactly the same place, so the hand-over shows only the introduction's words arriving. */
 .flow .hero-wrap { height: 405vh; position: relative; z-index: 2; pointer-events: none; }
@@ -172,6 +172,17 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 .grow-glow { position: absolute; left: 0; top: 0; width: 1100px; height: 1100px; margin: -550px 0 0 -550px; opacity: 0; transition: opacity .7s ease; will-change: transform; background: radial-gradient(closest-side, var(--g1), var(--g2) 45%, rgba(255, 255, 255, 0)); }
 .hero.grow.lit .grow-glow { opacity: calc(.55 * (1 - var(--flat, 0))); }
 .grow-dust { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+/* The loader: the logo's two triangles, drawn in as the 3D scene builds (--load, 0 to 1, from hero-grow.js), where the
+   pyramids will stand; it pulses while the 3D library is still downloading and fades out when the scene appears. */
+.grow-load { position: absolute; left: 50%; top: 66%; z-index: 2; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 14px; color: var(--lens-ink); pointer-events: none; transition: opacity .7s ease; }
+.grow-load svg { width: clamp(96px, 9vw, 132px); height: auto; overflow: visible; animation: grow-load-pulse 1.8s ease-in-out infinite; }
+.grow-load path { fill: none; stroke: currentColor; stroke-width: .5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - min(1, var(--load, .04) * 2)); transition: stroke-dashoffset .35s ease; }   /* the first triangle draws over the first half */
+.grow-load path + path { stroke-dashoffset: calc(1 - clamp(0, var(--load, .04) * 2 - 1, 1)); }   /* the second over the second half */
+.grow-load span { font: 500 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; opacity: .72; font-variant-numeric: tabular-nums; }
+.hero.grow.live .grow-load, .hero.grow.no3d .grow-load { opacity: 0; }
+@keyframes grow-load-pulse { 50% { opacity: .5; } }
+@media (max-width: 700px) { .grow-load { top: 62%; } }
+@media (prefers-reduced-motion: reduce) { .grow-load svg { animation: none; } }
 .grow-dust.front { z-index: 3; }
 .grow-morph { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }   /* the line drawing on the way out */
 /* Studio: the site's own cream, a pale light behind and a soft shadow on the floor (hero-grow.js keeps it under the pyramids, --floor-y, and fades it with the stone, --floor-a). */

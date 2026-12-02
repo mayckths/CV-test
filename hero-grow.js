@@ -16,6 +16,9 @@ async function init() {
   if (!panel) return;
   const canvas = panel.querySelector(".lens-fx"), sunEls = [...panel.querySelectorAll(".grow-sun")], glowEls = [...panel.querySelectorAll(".grow-glow")], dustEls = [...panel.querySelectorAll(".grow-dust")];
   let dirty = true, raf = 0, seen = true, kick = () => {};                       // kick() starts the drawing loop once it exists
+  const loadEl = panel.querySelector(".grow-load span");                          // the loader: how far the scene has been built
+  const loaded = (f) => { panel.style.setProperty("--load", f.toFixed(3)); if (loadEl) loadEl.textContent = `Loading ${Math.round(f * 100)}%`; };
+  loaded(0.06);
   let centreT = +(panel.dataset.centre || 0), wantMorph = 0, morphReady = false;   // the way out can be asked for before the scene exists                                     // 0: the pyramids sit under the headline; 1: centred (the second screen)
   const breathe = () => new Promise((r) => setTimeout(r, 0));                     // let the page scroll and paint between heavy steps
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, RATE = reduced ? 40 : 1;
@@ -105,7 +108,7 @@ async function init() {
   if (picker) picker.addEventListener("click", (e) => { const b = e.target.closest("button[data-bg]"); if (b) applyBg(b.dataset.bg); });
   applyBg(A);
   // On the portfolio the second screen of the pinned hero centres the pyramids and brings in the scroll theme (Studio).
-  // With ?flow the hero's own stretch is 1.15 screens; then the way out plays as the page scrolls on, and the hero
+  // In the flow (the default unless motion is reduced) the hero's own stretch is 1.15 screens; then the way out plays as the page scrolls on, and the hero
   // fades over the introduction once that has pinned underneath it in the same place.
   if (wrap && !reduced) {
     const flowOn = document.documentElement.classList.contains("flow"), about = document.getElementById("about"), clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -126,6 +129,7 @@ async function init() {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); }
   catch (e) {                                                                     // no WebGL: the ground still moves
+    panel.classList.add("no3d");
     const loop = (t) => { requestAnimationFrame(loop); sky.update(1 / 60, t / 1000); };
     sky.resize(panel.clientWidth, panel.clientHeight); requestAnimationFrame(loop);
     panel.addEventListener("pointermove", (e) => pointGround(e, true)); panel.addEventListener("pointerleave", (e) => pointGround(e, false));
@@ -162,7 +166,7 @@ async function init() {
     const cc = document.createElement("canvas"), hc = document.createElement("canvas"); cc.width = cc.height = hc.width = hc.height = TS;
     const cx = cc.getContext("2d"), hx = hc.getContext("2d"), ci = cx.createImageData(TS, TS), hi = hx.createImageData(TS, TS);
     let t0 = performance.now();
-    for (let j = 0; j < TS; j++) { if (performance.now() - t0 > 12) { await breathe(); t0 = performance.now(); } for (let i = 0; i < TS; i++) {
+    for (let j = 0; j < TS; j++) { if (performance.now() - t0 > 12) { loaded(0.06 + 0.54 * j / TS); await breathe(); t0 = performance.now(); } for (let i = 0; i < TS; i++) {
       const u = (i / TS) * 9, v = (j / TS) * 9;
       const patch = fbm2(u * 0.9, v * 0.9, 1.3), streak = fbm(u * 3.2, v * 0.5, 7.7), grain = fbm2(u * 9, v * 9, 3.1), fineG = fbm(u * 34, v * 34, 6.2), speck = vn(u * 60, v * 60, 5.9), salt = h3(i, j, 1.7);
       const c1 = Math.abs(fbm2(u * 0.8, v * 0.8, 11.3) * 2 - 0.97), crack = Math.max(0, 1 - c1 / 0.007) * (0.5 + 0.5 * vn(u * 3, v * 3, 4.1));
@@ -205,7 +209,7 @@ async function init() {
     // per vertex: moss (m), earth left behind (e), state (0 bare, 1 greening, 2 green, 3 fading) and when it was last touched
     return { mesh: m, n, shade0, gv, ge, m: new Float32Array(n), e: new Float32Array(n), vs: new Uint8Array(n), vt: new Float32Array(n), busy: false };
   }
-  const rocks = [pyramid(-0.975, 3.1, 0)]; await breathe(); rocks.push(pyramid(0.975, 9.7, 2)); await breathe();   // the bases overlap a hair, so no gap shows between them
+  loaded(0.62); const rocks = [pyramid(-0.975, 3.1, 0)]; loaded(0.68); await breathe(); rocks.push(pyramid(0.975, 9.7, 2)); loaded(0.74); await breathe();   // the bases overlap a hair, so no gap shows between them
   // Plain pyramids for finding where the pointer is on the stone (the real ones have tens of thousands of faces).
   const proxies = [-0.975, 0.975].map((cx) => { const g = new THREE.ConeGeometry(Math.SQRT2, HGT, 4, 1, false, Math.PI / 4); g.translate(cx, 0, 0); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ visible: false })); group.add(m); return m; });
 
@@ -231,7 +235,7 @@ async function init() {
       cand.push({ p: P.clone(), n: N.clone() });
     }
   }
-  await breathe();
+  loaded(0.82); await breathe();
   const C = cand.length, cx = new Float32Array(C), cy = new Float32Array(C), cz = new Float32Array(C), reach = new Float32Array(C), jit = new Float32Array(C);
   const prog = new Float32Array(C), wait = new Float32Array(C), touch = new Float32Array(C), full = new Float32Array(C), state = new Uint8Array(C), kept = new Uint8Array(C), act = new Int32Array(C);
   let actN = 0;
@@ -333,7 +337,7 @@ async function init() {
       L.wild.push({ id: i, p, q: orient(faceCam(p, c.n.clone(), 0.45), rnd() * 6.283), s: [s, s, s], c: pick(WILD), w: 0.3, keep: rnd() < 0.2 });
     }
   });
-  await breathe();
+  loaded(0.9); await breathe();
   const grassMat = () => mat({ roughness: 0.8 });
   const meadow = [pool(tuft(low ? 4 : 5), grassMat(), L.t0, 0.35), pool(tuft(low ? 3 : 4), grassMat(), L.t1, 0.35), pool(stem(0.02, 1), mat({ roughness: 0.75 }), L.stalk, 0.2),
     pool(daisyGeo, mat({ roughness: 0.55 }), L.head, 0.1), pool(eye(0.24, 0.12, 0), mat({ roughness: 0.8, side: THREE.FrontSide }), L.eye, 0.15), pool(blossomGeo(), mat({ roughness: 0.55 }), L.bl, 0.2), pool(blossomGeo(), mat({ roughness: 0.55 }), L.wild, 0.25)];
@@ -585,7 +589,7 @@ async function init() {
   if ("IntersectionObserver" in window) new IntersectionObserver((en) => { seen = en[en.length - 1].isIntersecting; if (seen) { dirty = true; start(); } else stop(); }).observe(panel);
   let rt = 0; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { panel.style.setProperty("--navw", document.querySelector(".top").offsetWidth + "px"); fit(); start(); }, 120); });
 
-  renderer.render(scene, camera); panel.classList.add("live"); start();
+  renderer.render(scene, camera); loaded(1); panel.classList.add("live"); start();
   window.__grow = { bg: applyBg, morph: setMorph, centre: (v) => { centreT = v; kick(); }, get points() { return C; }, get active() { return actN; }, get drawn() { return meadow.reduce((a, p) => a + p.n, 0); }, get flowers() { return planted; }, get turn() { return group.rotation.y; }, get frames() { return glFrames; }, low };
 }
-init().catch((e) => console.error("hero-grow:", e));
+init().catch((e) => { console.error("hero-grow:", e); const p = document.querySelector(".hero.grow"); if (p && !p.classList.contains("live")) p.classList.add("no3d"); });

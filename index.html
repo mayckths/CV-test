@@ -18,9 +18,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
   <!-- The ?v= on the page's own files is a version stamp. Browsers keep these files for ten minutes, so change the
        stamp whenever one of them changes and a reload will always fetch the new copy. -->
-  <link rel="stylesheet" href="styles.css?v=20261202f" />
-  <!-- ?flow previews the hero's way out: the pyramids become the introduction's M and the hero hands over to it. -->
-  <script>if (/[?&]flow\b/.test(location.search) && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("flow");</script>
+  <link rel="stylesheet" href="styles.css?v=20261203a" />
+  <!-- The hero's way out: after its second screen the pyramids become the introduction's M and the hero hands over to it.
+       With reduced motion the hero is a single, unpinned screen instead. -->
+  <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("flow");</script>
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -53,6 +54,7 @@
       <div class="lens-sc lens-grey">
         <div class="grow-layer to" data-bg="studio" aria-hidden="true"><div class="grow-sun"></div><div class="grow-glow"></div></div>
         <div class="grow-layer from" data-bg="night" aria-hidden="true"><div class="grow-sun"></div><div class="grow-glow"></div></div>
+        <div class="grow-load" aria-hidden="true"><svg viewBox="0 0 44 20"><path pathLength="1" d="M0 20L11 0L22 20Z"/><path pathLength="1" d="M22 20L33 0L44 20Z"/></svg><span>Loading</span></div>
         <canvas class="grow-dust" aria-hidden="true"></canvas>
         <canvas class="lens-fx" aria-hidden="true"></canvas>
         <canvas class="grow-dust front" aria-hidden="true"></canvas>
@@ -256,11 +258,11 @@
     <!-- ART -->
     <section class="art" id="art" aria-labelledby="art-title">
       <div class="art-copy">
-        <h2 id="art-title">Also: 3D and digital art</h2>
-        <p>Cinema 4D since my teens, Midjourney more recently. Cover artist for Revista Avenida's 13th edition.</p>
+        <h2 id="art-title">Art laboratory</h2>
+        <p>A long-standing 3D practice in Cinema 4D, now expanded with Midjourney. Cover artist for the 13th edition of Revista Avenida.</p>
       </div>
       <div class="wheel">
-      <ul class="stamps" aria-label="3D and digital art pieces">
+      <ul class="stamps" aria-label="Pieces from the art laboratory">
         <li class="stamp" data-year="2022" style="--ink:#8a4be0" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Revista Avenida: open the story of this piece" data-link="https://www.calameo.com/read/0068324498040318caeec" data-link-label="See digital edition">
           <div class="stamp-art">
             <img src="assets/stamp-avenida.webp" alt="Revista Avenida, 3D artwork" width="720" height="720" loading="lazy" />
@@ -391,9 +393,9 @@
     <p class="fine">© 2026 Mayck Cuellar. Designed and built in code.</p>
   </footer>
 
-  <script src="app.js?v=20261202f" defer></script>
-  <script src="askmark.js?v=20261202f" defer></script>
-  <script type="module" src="scene3d.js?v=20261202f"></script>
-  <script type="module" src="hero-grow.js?v=20261202f"></script>
+  <script src="app.js?v=20261203a" defer></script>
+  <script src="askmark.js?v=20261203a" defer></script>
+  <script type="module" src="scene3d.js?v=20261203a"></script>
+  <script type="module" src="hero-grow.js?v=20261203a"></script>
 </body>
 </html>

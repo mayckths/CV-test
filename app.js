@@ -180,16 +180,18 @@ if (!reduced && "IntersectionObserver" in window) {
 
 // Scroll cues take the page to a place, smoothly unless motion is reduced.
 const go = (y) => window.scrollTo({ top: Math.max(0, Math.round(y)), behavior: reduced ? "auto" : "smooth" });
-// ?flow previews the hero's way out (set in index.html): the hero's own pinned stretch is then 1.15 screens, followed by
-// the transition into the introduction, which takes over where the hero lets go.
+// The hero's way out (the flow class, set in index.html unless motion is reduced): the hero's own pinned stretch is
+// 1.15 screens, followed by the transition into the introduction, which takes over where the hero lets go.
 const flow = document.documentElement.classList.contains("flow");
+// If the hero's 3D never arrives (the library blocked or very slow), take its loader away after a while.
+{ const hero = document.querySelector(".hero.grow"); if (hero) setTimeout(() => { if (!hero.classList.contains("live")) hero.classList.add("no3d"); }, 25000); }
 // Hero: from the first screen to the roles, and from there on to the introduction.
 {
   const cue = document.querySelector(".hero-cue"), wrap = document.querySelector(".hero-wrap"), about = document.querySelector("#about");
   if (cue && wrap && about) cue.addEventListener("click", () => {
     const r = wrap.getBoundingClientRect(), pin = flow ? window.innerHeight * 1.15 : r.height - window.innerHeight;
     if (pin > 40 && -r.top / pin < 0.45) go(window.scrollY + r.top + pin * 0.6);
-    else go(window.scrollY + (flow ? r.bottom - window.innerHeight : about.getBoundingClientRect().top));   // with ?flow, to where the introduction has taken over
+    else go(window.scrollY + (flow ? r.bottom - window.innerHeight : about.getBoundingClientRect().top));   // with the flow, to where the introduction has taken over
   });
 }
 if (flow) {
@@ -211,7 +213,7 @@ const navLinks = [...document.querySelectorAll('.top nav a[href^="#"]:not(.pill)
     queued = 0;
     const line = window.innerHeight * 0.4;
     let now = null;
-    // With ?flow the introduction starts under the pinned hero, so it counts from where the hero lets go.
+    // In the flow the introduction starts under the pinned hero, so it counts from where the hero lets go.
     const top = (el) => flow && el.id === "about" ? document.querySelector(".hero-wrap").getBoundingClientRect().bottom - window.innerHeight : el.getBoundingClientRect().top;
     targets.forEach((t) => { if (top(t.el) <= line) now = t; });
     targets.forEach((t) => { if (t === now) t.a.setAttribute("aria-current", "true"); else t.a.removeAttribute("aria-current"); });
@@ -480,7 +482,7 @@ if (scene && !reduced) {
     const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
     const idx = Math.min(steps.length - 1, Math.floor(p * steps.length));
     // The outline is complete early; anchors and handles follow it in.
-    const draw = flow ? 1 : Math.min(1, 0.35 + p * 4);   // with ?flow the hero has already drawn the M
+    const draw = flow ? 1 : Math.min(1, 0.35 + p * 4);   // in the flow the hero has already drawn the M
     scene.style.setProperty("--draw", draw.toFixed(3));
     scene.classList.toggle("drawn", draw >= 1);
     scene.style.setProperty("--points", Math.min(1, Math.max(0, p * 6 - 0.4)).toFixed(3));
@@ -527,7 +529,7 @@ if (heroWrap && !reduced) {
     const r = heroWrap.getBoundingClientRect();
     const pin = flow ? window.innerHeight * 1.15 : r.height - window.innerHeight;
     heroWrap.style.setProperty("--hp", Math.min(1, Math.max(0, -r.top / Math.max(1, pin))).toFixed(3));
-    // With ?flow the introduction slides up under the pinned hero; keep it hidden until it has pinned in place,
+    // In the flow the introduction slides up under the pinned hero; keep it hidden until it has pinned in place,
     // or its words would show through the gap below the hero.
     if (flow && about) about.style.visibility = about.getBoundingClientRect().top > 1 ? "hidden" : "";
   };
