@@ -341,8 +341,8 @@ async function init() {
   // --- a click plants a fly agaric where it lands: a tall white stem with a ragged skirt and a bulbous base, a broad
   //     glossy dome dotted with white warts, and white gills underneath. The cap's colour changes from one to the next
   //     (mostly red, sometimes orange, gold, pink or violet). Three parts, so the colour never tints the warts or gills:
-  //     the stem, the coloured cap, and the white warts and gills. The stem comes up first and the cap pops open on it;
-  //     they grow upright, the way mushrooms do, whatever the slope of the stone.
+  //     the stem, the coloured cap, and the white warts and gills. Each grows as a whole from its foot, with a small
+  //     overshoot as it settles; they grow upright, the way mushrooms do, whatever the slope of the stone.
   const CAP = 120, born = new Float32Array(CAP), done = new Uint8Array(CAP); let planted = 0;
   const hexC = (hex) => new THREE.Color(hex), mix3 = (a, b, t) => a.clone().lerp(b, t);
   function turned(profile, segs, paint, warp) {                                   // a lathe from a smooth profile (bottom to top), painted per vertex
@@ -448,9 +448,9 @@ async function init() {
     }
     let anim = false;
     for (let k = 0, n = Math.min(planted, CAP); k < n; k++) if (!done[k]) {
-      const t = (clock - born[k]) * RATE, a = Math.min(1, t / 0.75), b = Math.min(1, Math.max(0, (t - 0.4) / 0.7));
-      fly.stem.geometry.attributes.aGrow.array[k] = a <= 0 ? 0 : back(a); fly.cap.geometry.attributes.aGrow.array[k] = fly.white.geometry.attributes.aGrow.array[k] = b <= 0 ? 0 : pop(b);
-      if (b >= 1) done[k] = 1; anim = true;
+      const a = Math.min(1, (clock - born[k]) * RATE / 0.9), v = a <= 0 ? 0 : pop(a);   // the whole mushroom grows at once, from its foot
+      fly.stem.geometry.attributes.aGrow.array[k] = fly.cap.geometry.attributes.aGrow.array[k] = fly.white.geometry.attributes.aGrow.array[k] = v;
+      if (a >= 1) done[k] = 1; anim = true;
     }
     if (anim) { for (const m of allMush) m.geometry.attributes.aGrow.needsUpdate = true; dirty = true; }
   }
