@@ -180,14 +180,21 @@ if (!reduced && "IntersectionObserver" in window) {
 
 // Scroll cues take the page to a place, smoothly unless motion is reduced.
 const go = (y) => window.scrollTo({ top: Math.max(0, Math.round(y)), behavior: reduced ? "auto" : "smooth" });
+// ?flow previews the hero's way out (set in index.html): the hero's own pinned stretch is then 1.15 screens, followed by
+// the transition into the introduction, which takes over where the hero lets go.
+const flow = document.documentElement.classList.contains("flow");
 // Hero: from the first screen to the roles, and from there on to the introduction.
 {
   const cue = document.querySelector(".hero-cue"), wrap = document.querySelector(".hero-wrap"), about = document.querySelector("#about");
   if (cue && wrap && about) cue.addEventListener("click", () => {
-    const r = wrap.getBoundingClientRect(), pin = r.height - window.innerHeight;
+    const r = wrap.getBoundingClientRect(), pin = flow ? window.innerHeight * 1.15 : r.height - window.innerHeight;
     if (pin > 40 && -r.top / pin < 0.45) go(window.scrollY + r.top + pin * 0.6);
-    else go(window.scrollY + about.getBoundingClientRect().top);
+    else go(window.scrollY + (flow ? r.bottom - window.innerHeight : about.getBoundingClientRect().top));   // with ?flow, to where the introduction has taken over
   });
+}
+if (flow) {
+  const wrapEl = document.querySelector(".hero-wrap");
+  document.querySelectorAll('a[href="#about"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(window.scrollY + wrapEl.getBoundingClientRect().bottom - window.innerHeight); }));
 }
 // Header: hairline once scrolled, and mark the nav link for the section in view.
 const header = document.querySelector(".top");
@@ -204,7 +211,9 @@ const navLinks = [...document.querySelectorAll('.top nav a[href^="#"]:not(.pill)
     queued = 0;
     const line = window.innerHeight * 0.4;
     let now = null;
-    targets.forEach((t) => { if (t.el.getBoundingClientRect().top <= line) now = t; });
+    // With ?flow the introduction starts under the pinned hero, so it counts from where the hero lets go.
+    const top = (el) => flow && el.id === "about" ? document.querySelector(".hero-wrap").getBoundingClientRect().bottom - window.innerHeight : el.getBoundingClientRect().top;
+    targets.forEach((t) => { if (top(t.el) <= line) now = t; });
     targets.forEach((t) => { if (t === now) t.a.setAttribute("aria-current", "true"); else t.a.removeAttribute("aria-current"); });
   };
   window.addEventListener("scroll", () => { if (!queued) queued = requestAnimationFrame(mark); }, { passive: true });
@@ -471,7 +480,7 @@ if (scene && !reduced) {
     const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
     const idx = Math.min(steps.length - 1, Math.floor(p * steps.length));
     // The outline is complete early; anchors and handles follow it in.
-    const draw = Math.min(1, 0.35 + p * 4);
+    const draw = flow ? 1 : Math.min(1, 0.35 + p * 4);   // with ?flow the hero has already drawn the M
     scene.style.setProperty("--draw", draw.toFixed(3));
     scene.classList.toggle("drawn", draw >= 1);
     scene.style.setProperty("--points", Math.min(1, Math.max(0, p * 6 - 0.4)).toFixed(3));
@@ -510,13 +519,17 @@ if (!reduced && matchMedia("(pointer: fine)").matches) {
 }
 
 // Pinned hero: publish how far through it the page has scrolled, for the logo, the roles and the gradient.
-const heroWrap = document.querySelector(".hero-wrap");
+const heroWrap = document.querySelector(".hero-wrap"), about = document.querySelector("#about");
 if (heroWrap && !reduced) {
   let queued = 0;
   const set = () => {
     queued = 0;
     const r = heroWrap.getBoundingClientRect();
-    heroWrap.style.setProperty("--hp", Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight))).toFixed(3));
+    const pin = flow ? window.innerHeight * 1.15 : r.height - window.innerHeight;
+    heroWrap.style.setProperty("--hp", Math.min(1, Math.max(0, -r.top / Math.max(1, pin))).toFixed(3));
+    // With ?flow the introduction slides up under the pinned hero; keep it hidden until it has pinned in place,
+    // or its words would show through the gap below the hero.
+    if (flow && about) about.style.visibility = about.getBoundingClientRect().top > 1 ? "hidden" : "";
   };
   window.addEventListener("scroll", () => { if (!queued) queued = requestAnimationFrame(set); }, { passive: true });
   window.addEventListener("resize", set);

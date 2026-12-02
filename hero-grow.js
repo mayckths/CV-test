@@ -16,7 +16,7 @@ async function init() {
   if (!panel) return;
   const canvas = panel.querySelector(".lens-fx"), sunEls = [...panel.querySelectorAll(".grow-sun")], glowEls = [...panel.querySelectorAll(".grow-glow")], dustEls = [...panel.querySelectorAll(".grow-dust")];
   let dirty = true, raf = 0, seen = true, kick = () => {};                       // kick() starts the drawing loop once it exists
-  let centreT = +(panel.dataset.centre || 0);                                     // 0: the pyramids sit under the headline; 1: centred (the second screen)
+  let centreT = +(panel.dataset.centre || 0), wantMorph = 0, morphReady = false;   // the way out can be asked for before the scene exists                                     // 0: the pyramids sit under the headline; 1: centred (the second screen)
   const breathe = () => new Promise((r) => setTimeout(r, 0));                     // let the page scroll and paint between heavy steps
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, RATE = reduced ? 40 : 1;
   panel.style.setProperty("--navw", document.querySelector(".top").offsetWidth + "px");
@@ -105,9 +105,18 @@ async function init() {
   if (picker) picker.addEventListener("click", (e) => { const b = e.target.closest("button[data-bg]"); if (b) applyBg(b.dataset.bg); });
   applyBg(A);
   // On the portfolio the second screen of the pinned hero centres the pyramids and brings in the scroll theme (Studio).
+  // With ?flow the hero's own stretch is 1.15 screens; then the way out plays as the page scrolls on, and the hero
+  // fades over the introduction once that has pinned underneath it in the same place.
   if (wrap && !reduced) {
+    const flowOn = document.documentElement.classList.contains("flow"), about = document.getElementById("about"), clamp01 = (x) => Math.min(1, Math.max(0, x));
     const onScroll = () => {
-      const r = wrap.getBoundingClientRect(), hp = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight))), u = Math.min(1, Math.max(0, (hp - 0.06) / 0.3)), v = u * u * (3 - 2 * u);
+      const r = wrap.getBoundingClientRect(), V = window.innerHeight, pinA = flowOn ? V * 1.15 : r.height - V, hp = clamp01(-r.top / Math.max(1, pinA)), u = Math.min(1, Math.max(0, (hp - 0.06) / 0.3)), v = u * u * (3 - 2 * u);
+      if (flowOn && about) {
+        const a = about.getBoundingClientRect(), mo = clamp01((-r.top - pinA) / Math.max(1, a.top - r.top - pinA)), fade = clamp01(-a.top / Math.max(1, r.bottom - V - a.top));
+        panel.style.setProperty("--mo", mo.toFixed(3));   // the hero's last frame is the introduction's first, so fading it out shows only what is new
+        panel.style.opacity = (1 - fade).toFixed(3); panel.style.pointerEvents = fade > 0.98 ? "none" : "";
+        wantMorph = mo; if (morphReady && Math.abs(mo - morph) > 0.0005) setMorph(mo);
+      }
       if (Math.abs(v - centreT) > 0.001) { centreT = v; kick(); }
       if (toL && Math.abs(v - blend) > 0.001) { blend = v; refresh(); kick(); }
     };
@@ -484,6 +493,7 @@ async function init() {
     }
     svg.innerHTML = out;
   }
+  morphReady = true; if (wantMorph > 0) setMorph(wantMorph);
 
   // --- the pointer: turns the pyramids, grows the meadow, moves the ground; a click plants a flower
   const ray = new THREE.Raycaster(), ptr = { x: 0, y: 0, moved: false, over: false, in: false }, ndc = new THREE.Vector2(), rot = { y: BASE_Y, t: BASE_Y };
