@@ -471,20 +471,10 @@ async function init() {
       // Every anchor of the M starts on its corner and travels to its place; handles grow out of their anchors.
       const P = bpAnchors.map((a, i) => { const s0 = corner[BP_FROM[i]], e = toPx(a); return [s0[0] + (e[0] - s0[0]) * k, s0[1] + (e[1] - s0[1]) * k]; });
       const hp = (i, c) => [P[i][0] + (c[0] - bpAnchors[i][0]) * sc * k, P[i][1] + (c[1] - bpAnchors[i][1]) * sc * k];
-      // While the anchors travel, every straight stroke bows out into a bezier curve with long handles (away from the
-      // middle of the letter), then straightens as it lands: the curves swell and settle with the move.
-      const bul = Math.pow(Math.sin(Math.PI * k), 0.9) * 0.24, mx0 = P.reduce((s2, q) => s2 + q[0], 0) / P.length, my0 = P.reduce((s2, q) => s2 + q[1], 0) / P.length, bows = [];
       let d = "";
       bpCmds.forEach(([c, n], i) => {
         if (c === "M") d += `M${f1(P[i][0])} ${f1(P[i][1])}`;
-        else if (c === "L") {
-          const a = P[i - 1], b = P[i], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
-          if (bul > 0.002 && len > 4) {
-            let nx = -dy / len, ny = dx / len; if (((a[0] + b[0]) / 2 - mx0) * nx + ((a[1] + b[1]) / 2 - my0) * ny < 0) { nx = -nx; ny = -ny; }
-            const o = bul * len, c1 = [a[0] + dx / 3 + nx * o, a[1] + dy / 3 + ny * o], c2 = [a[0] + 2 * dx / 3 + nx * o, a[1] + 2 * dy / 3 + ny * o];
-            d += ` C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} ${f1(b[0])} ${f1(b[1])}`; if (len > 24) bows.push([a, c1], [b, c2]);
-          } else d += ` L${f1(b[0])} ${f1(b[1])}`;
-        }
+        else if (c === "L") d += ` L${f1(P[i][0])} ${f1(P[i][1])}`;
         else { const c1 = hp(i - 1, [n[0], n[1]]), c2 = hp(i, [n[2], n[3]]); d += ` C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} ${f1(P[i][0])} ${f1(P[i][1])}`; }
       });
       d += " Z";
@@ -494,9 +484,8 @@ async function init() {
       if (fin > 0.001) out += `${g}<path d="${BP_GUIDES}" fill="none" stroke="rgb(${rgb})" stroke-opacity="${(0.32 * 0.4 * fin).toFixed(3)}" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="${BP}" fill="rgb(${rgb})" fill-opacity="${(0.04 * fin).toFixed(3)}" stroke="none"/></g>`;
       out += `<path d="${d}" fill="none" stroke="rgb(${rgb})" stroke-opacity="${alpha.toFixed(3)}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - outl).toFixed(4)}"/>`;
       if (pts > 0.001) {
-        const r2 = Math.max(3, 0.9 * sc), sq = Math.max(7, 2 * sc), bo = pts * Math.min(1, bul / 0.12);
-        out += `<g stroke-width="1.25">`;
-        if (bo > 0.002) for (const [a, c] of bows) out += `<g opacity="${bo.toFixed(3)}"><path d="M${f1(a[0])} ${f1(a[1])}L${f1(c[0])} ${f1(c[1])}" stroke="${acc}"/><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${r2.toFixed(1)}" fill="${paper}" stroke="${acc}"/></g>`;
+        const r2 = Math.max(2.5, 0.9 * sc), sq = Math.max(7, 2 * sc);
+        out += `<g stroke-width="1">`;
         if (k > 0.001) bpHandles.forEach(([a, c]) => { const i = bpAnchors.indexOf(a), q = hp(i, c); out += `<g opacity="${(pts * k).toFixed(3)}"><path d="M${f1(P[i][0])} ${f1(P[i][1])}L${f1(q[0])} ${f1(q[1])}" stroke="${acc}"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${r2.toFixed(1)}" fill="${paper}" stroke="${acc}"/></g>`; });
         for (const p of P) out += `<rect x="${f1(p[0] - sq / 2)}" y="${f1(p[1] - sq / 2)}" width="${sq.toFixed(1)}" height="${sq.toFixed(1)}" fill="${paper}" stroke="rgb(${rgb})" opacity="${pts.toFixed(3)}"/>`;
         out += `</g>`;
