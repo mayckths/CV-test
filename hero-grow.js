@@ -2,7 +2,7 @@
 // front faces toward the pointer. Wherever the pointer passes a meadow grows: tufts of grass, daisies on stalks with
 // leaves, sprays of blossom and small wildflowers, and the stone under them turns green. Two seconds later the meadow
 // withers back on its own, leaving a few flowers standing on stone that stays a little earthy; the pointer can grow it
-// again. A click on a pyramid plants one larger flower that stays. The ground reacts too: a wide horizon haze leans
+// again. A click on a pyramid plants a mushroom that stays (a porcini, a hedgehog or a puffball). The ground reacts too: a wide horizon haze leans
 // toward the pointer, a faint light follows it, and floating pollen drifts around it.
 // The ground is drawn in layers (.grow-layer, each painting one background named by data-bg). On the portfolio the
 // hero opens on Night and turns to Studio as its second, pinned screen scrolls in: the Night layer fades out and the
@@ -135,7 +135,6 @@ async function init() {
   const STONE = "#d9d4cb", MOSS = "#48702a", EARTH = "#9c7754", EA = 0.5;
   const GRASS = ["#4f7a2a", "#6b9a34", "#3d6624", "#86a845", "#5a8a3a", "#73993a"], STRAW = "#b3a65e";
   const DAISY = ["#ffffff", "#ffffff", "#fff3f6", "#ff8fb4", "#ff5c98", "#ffd23c", "#c9b6ff"], BLOSSOM = ["#ff5c98", "#ff8fb4", "#c9b6ff", "#ffffff", "#ff9a5c"], WILD = ["#ff5c98", "#ffd23c", "#c9b6ff", "#ff9a5c", "#ffffff"];
-  const HERO = [{ petal: "#ff5c98", eye: "#ffc21a" }, { petal: "#ffffff", eye: "#ffc21a" }, { petal: "#ffd23c", eye: "#4a2a14" }, { petal: "#ff9a5c", eye: "#4a2a14" }, { petal: "#c9b6ff", eye: "#ffd23c" }, { petal: "#ff3d7f", eye: "#ffe08a" }];
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1.5 : 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
@@ -270,7 +269,6 @@ async function init() {
   }
   const daisyGeo = mergeGeometries(ring(low ? 13 : 16, () => petal(0.9 + 0.2 * rnd(), 0.24, 0.12 + 0.12 * rnd(), 0.05, 0.12), () => 0.1 + 0.12 * rnd()));
   const blossomGeo = () => { const c = colour(new THREE.SphereGeometry(0.12, 6, 4), [1.4, 1.1, 0.45]); c.deleteAttribute("uv"); c.translate(0, 0.05, 0); return mergeGeometries([...ring(5, () => petal(0.55, 0.52, 0.3, 0.12, 0.04, 4), () => 0.32), c]); };
-  const cosmosGeo = mergeGeometries([...ring(8, () => petal(1, 0.5, 0.1, 0.08, 0.16, 7), () => 0.12 + 0.06 * rnd()), ...ring(8, () => petal(0.62, 0.4, 0.25, 0.1, 0.12, 5), () => 0.4, 0.39, 0.03)]);
 
   // Each kind of plant is a pool: only the plants that are growing or standing are drawn, each scaled by its own
   // aGrow (0 to 1) so it can grow out of the stone and wither back into it.
@@ -340,18 +338,60 @@ async function init() {
   const meadow = [pool(tuft(low ? 4 : 5), grassMat(), L.t0, 0.35), pool(tuft(low ? 3 : 4), grassMat(), L.t1, 0.35), pool(stem(0.02, 1), mat({ roughness: 0.75 }), L.stalk, 0.2),
     pool(daisyGeo, mat({ roughness: 0.55 }), L.head, 0.1), pool(eye(0.24, 0.12, 0), mat({ roughness: 0.8, side: THREE.FrontSide }), L.eye, 0.15), pool(blossomGeo(), mat({ roughness: 0.55 }), L.bl, 0.2), pool(blossomGeo(), mat({ roughness: 0.55 }), L.wild, 0.25)];
 
-  // --- the flowers planted by a click: a stalk with two leaves, a cosmos-like head and a studded middle
-  const CAP = 120, born = new Float32Array(CAP), done = new Uint8Array(CAP); let planted = 0;
+  // --- a click plants a mushroom where it lands: a porcini, a hedgehog or a puffball, picked at random. Each is a stem
+  //     (or the puffball's base) and a cap turned from a profile, coloured in the geometry; the stem comes up first and
+  //     the cap pops open on it. They grow upright, the way mushrooms do, whatever the slope of the stone.
+  const CAP = 120, born = new Float32Array(CAP), done = new Uint8Array(CAP), kind = new Int8Array(CAP).fill(-1); let planted = 0;
+  const hexC = (hex) => new THREE.Color(hex), mix3 = (a, b, t) => a.clone().lerp(b, t);
+  function turned(profile, segs, paint, warp) {                                   // a lathe from a smooth profile (bottom to top), painted per vertex
+    const pts = new THREE.SplineCurve(profile.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(profile.length * 6).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y));
+    const g = new THREE.LatheGeometry(pts, segs); g.deleteAttribute("uv");
+    const p = g.attributes.position, c = new Float32Array(p.count * 3), rows = pts.length;
+    for (let i = 0; i < p.count; i++) {
+      const u = (i % rows) / (rows - 1), x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x);
+      if (warp) { const [k, dy] = warp(a, u, y); p.setXYZ(i, x * k, y + dy, z * k); }
+      paint(u, a, y, x, z).toArray(c, i * 3);
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
+  }
+  const bits = (n, at, make, col) => { const parts = []; for (let i = 0; i < n; i++) { const g = make(); g.deleteAttribute("uv"); const [x, y, z, rx] = at(i); g.rotateX(rx || 0); g.rotateY(rnd() * 6.283); g.translate(x, y, z); colour(g, [col.r, col.g, col.b]); parts.push(g); } return parts; };
+  // Porcini: a fat, bulbous pale stem with a faint net on its upper part, a glossy chestnut dome with a paler rim, and
+  // a yellowish pore layer underneath.
+  const porciniStem = turned([[0, 0], [0.2, 0], [0.29, 0.06], [0.31, 0.17], [0.28, 0.33], [0.23, 0.5], [0.2, 0.66], [0.19, 0.78], [0, 0.78]], 36, (u, a, y) => {
+    const net = Math.max(0, 1 - Math.abs(vn(a * 5 + 9, y * 16, 2.3) * 2 - 1) * 5) * Math.min(1, y * 2.2);
+    return mix3(hexC("#c4a97f"), hexC("#e4d6ba"), Math.min(1, y * 2.5)).multiplyScalar(1 - 0.2 * net);
+  });
+  const porciniCap = turned([[0.16, 0.7], [0.34, 0.69], [0.5, 0.71], [0.57, 0.76], [0.585, 0.82], [0.545, 0.92], [0.44, 1.02], [0.27, 1.09], [0, 1.12]], 40, (u, a, y) => {
+    if (u < 0.36) return mix3(hexC("#c9b56a"), hexC("#e8d79a"), vn(a * 7, u * 20, 1.1));                       // pores
+    const rim = Math.max(0, 1 - (u - 0.36) / 0.16), top = Math.max(0, (u - 0.75) / 0.25);
+    return mix3(mix3(hexC("#74432a"), hexC("#a9805a"), rim * 0.75), hexC("#53301c"), top * 0.55).multiplyScalar(0.88 + 0.22 * vn(a * 3, u * 6, 4.2));
+  });
+  // Hedgehog: a stout white stem, an irregular wavy buff-orange cap, and little spines underneath instead of gills.
+  const hedgeStem = turned([[0, 0], [0.17, 0], [0.2, 0.06], [0.19, 0.2], [0.165, 0.4], [0.15, 0.52], [0, 0.52]], 32, (u, a, y) => mix3(hexC("#dccbb0"), hexC("#f3ede2"), Math.min(1, y * 4)));
+  const hedgeWave = (a, u) => { const k = Math.min(1, u * 1.6); return [1 + (0.08 * Math.sin(3 * a + 0.5) + 0.045 * Math.sin(5 * a + 1.3)) * k, 0.035 * Math.sin(4 * a + 0.2) * k * (u < 0.5 ? 1 : 1 - (u - 0.5) * 2)]; };
+  const hedgeUnder = [[0.14, 0.48], [0.3, 0.47], [0.45, 0.5], [0.53, 0.56]];
+  const hedgeCap = mergeGeometries([turned([...hedgeUnder, [0.545, 0.61], [0.49, 0.67], [0.33, 0.705], [0.16, 0.715], [0, 0.7]], 44, (u, a) => u < 0.42 ? hexC("#edca98") : mix3(hexC("#e3ad6c"), hexC("#c98546"), Math.min(1, (u - 0.42) * 2)).multiplyScalar(0.92 + 0.14 * vn(a * 4, u * 5, 7.7)), hedgeWave),
+    ...bits(low ? 90 : 160, () => { const r = 0.17 + 0.32 * Math.sqrt(rnd()), a = rnd() * 6.283, y = 0.47 + (r - 0.17) * 0.1 - 0.004, k = hedgeWave(a, r / 0.55)[0]; return [Math.cos(a) * r * k, y, Math.sin(a) * r * k, Math.PI]; }, () => new THREE.ConeGeometry(0.011, 0.05, 4).translate(0, 0.025, 0), hexC("#f2d3a4"))]);
+  // Puffball: a soft cream, slightly pear-shaped ball with tiny warts on top, on a short tan base.
+  const puffBase = turned([[0, 0], [0.11, 0], [0.15, 0.05], [0.19, 0.13], [0, 0.13]], 28, (u, a, y) => mix3(hexC("#cdb994"), hexC("#e9dfca"), Math.min(1, y * 8)));
+  const puffBall = mergeGeometries([turned([[0, 0.08], [0.17, 0.1], [0.28, 0.2], [0.315, 0.34], [0.295, 0.47], [0.2, 0.57], [0, 0.61]], 36, (u, a, y) => mix3(hexC("#e8dcc3"), hexC("#f7f2e8"), Math.min(1, u * 1.8)).multiplyScalar(0.95 + 0.07 * vn(a * 6, u * 9, 3.3))),
+    ...bits(low ? 30 : 55, () => { const t = Math.acos(1 - rnd() * 0.85), a = rnd() * 6.283, r = 0.3 * Math.sin(t), y = 0.34 + 0.27 * Math.cos(t); return [Math.cos(a) * r * 0.98, y, Math.sin(a) * r * 0.98]; }, () => new THREE.SphereGeometry(0.012, 5, 4), hexC("#ddd0b6"))]);
   function fixed(geo, material) { const im = new THREE.InstancedMesh(geo, growable(material), CAP); im.count = 0; const g = new THREE.InstancedBufferAttribute(new Float32Array(CAP), 1); g.setUsage(THREE.DynamicDrawUsage); geo.setAttribute("aGrow", g); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 3), 3); im.frustumCulled = false; im.receiveShadow = true; group.add(im); return im; }
-  const heroStem = fixed(stem(0.026, 2), mat({ roughness: 0.75 })), heroHead = fixed(cosmosGeo, mat({ roughness: 0.5 })), heroEye = fixed(eye(0.26, 0.17, 16), mat({ roughness: 0.8, side: THREE.FrontSide }));
-  const place = (im, k, p, q, s, c) => { im.setMatrixAt(k, M4.compose(p, q, SV.setScalar(s))); im.setColorAt(k, colr.set(c)); im.geometry.attributes.aGrow.array[k] = 0; };
+  const solid = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, ...o });
+  const MUSH = [   // stem, cap, size range
+    { stem: fixed(porciniStem, solid({})), cap: fixed(porciniCap, solid({ roughness: 0.62 })), size: [0.2, 0.26] },
+    { stem: fixed(hedgeStem, solid({})), cap: fixed(hedgeCap, solid({ roughness: 0.8 })), size: [0.22, 0.28] },
+    { stem: fixed(puffBase, solid({})), cap: fixed(puffBall, solid({ roughness: 0.9 })), size: [0.27, 0.35] },
+  ];
+  const allMush = MUSH.flatMap((m) => [m.stem, m.cap]);
   function plant(p, n) {
-    const k = planted % CAP, R = Math.random, Ls = (low ? 0.36 : 0.32) + 0.12 * R(), q = orient(new THREE.Vector3(n.x + (R() - 0.5) * 0.3, n.y + 0.95, n.z + (R() - 0.5) * 0.3).normalize(), R() * 6.283);
-    const tip = STEM_TIP.clone().multiplyScalar(Ls).applyQuaternion(q).add(p), cam = group.worldToLocal(camera.position.clone()).sub(tip).normalize(), hd = STEM_TAN.clone().applyQuaternion(q).multiplyScalar(0.55).add(cam.multiplyScalar(0.45)).normalize();
-    const qh = orient(hd, R() * 6.283), hs = (low ? 0.09 : 0.08) + 0.026 * R(), look = HERO[(R() * HERO.length) | 0];
-    place(heroStem, k, p.clone().addScaledVector(n, -0.012), q, Ls, "#5f7f3a"); place(heroHead, k, tip, qh, hs, look.petal); place(heroEye, k, tip.clone().addScaledVector(hd, hs * 0.04), qh, hs, look.eye);
-    born[k] = clock; done[k] = 0; planted++;
-    for (const m of [heroStem, heroHead, heroEye]) { m.count = Math.min(planted, CAP); m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
+    const k = planted % CAP, R = Math.random, t = (R() * 3) | 0, M = MUSH[t], s = (M.size[0] + (M.size[1] - M.size[0]) * R()) * (low ? 1.15 : 1);
+    if (kind[k] >= 0) { MUSH[kind[k]].stem.geometry.attributes.aGrow.array[k] = MUSH[kind[k]].cap.geometry.attributes.aGrow.array[k] = 0; }   // a reused slot drops its old mushroom
+    const up = new THREE.Vector3(n.x * 0.25 + (R() - 0.5) * 0.12, 1, n.z * 0.25 + (R() - 0.5) * 0.12).normalize(), q = orient(up, R() * 6.283), at = p.clone().addScaledVector(n, -0.02);
+    M.stem.setMatrixAt(k, M4.compose(at, q, SV.setScalar(s))); M.cap.setMatrixAt(k, M4.compose(at, q, SV.setScalar(s)));
+    const tint = 0.9 + 0.16 * R(); for (const m of [M.stem, M.cap]) { m.setColorAt(k, colr.setRGB(tint, tint, tint)); m.geometry.attributes.aGrow.array[k] = 0; }
+    kind[k] = t; born[k] = clock; done[k] = 0; planted++;
+    for (const m of allMush) { m.count = Math.min(planted, CAP); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.geometry.attributes.aGrow.needsUpdate = true; }
   }
 
   const REACH = 0.44;                                                           // how far one touch of the pointer reaches
@@ -406,10 +446,10 @@ async function init() {
     let anim = false;
     for (let k = 0, n = Math.min(planted, CAP); k < n; k++) if (!done[k]) {
       const t = (clock - born[k]) * RATE, a = Math.min(1, t / 0.75), b = Math.min(1, Math.max(0, (t - 0.4) / 0.7));
-      heroStem.geometry.attributes.aGrow.array[k] = a <= 0 ? 0 : back(a); heroHead.geometry.attributes.aGrow.array[k] = heroEye.geometry.attributes.aGrow.array[k] = b <= 0 ? 0 : pop(b);
+      const M = MUSH[kind[k]]; M.stem.geometry.attributes.aGrow.array[k] = a <= 0 ? 0 : back(a); M.cap.geometry.attributes.aGrow.array[k] = b <= 0 ? 0 : pop(b);
       if (b >= 1) done[k] = 1; anim = true;
     }
-    if (anim) { for (const m of [heroStem, heroHead, heroEye]) m.geometry.attributes.aGrow.needsUpdate = true; dirty = true; }
+    if (anim) { for (const m of allMush) m.geometry.attributes.aGrow.needsUpdate = true; dirty = true; }
   }
 
   // --- the way out (being tried on lab/hero-morph.html): the meadow and the stone give way to a line drawing of the
