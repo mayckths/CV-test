@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
   <!-- The ?v= on the page's own files is a version stamp. Browsers keep these files for ten minutes, so change the
        stamp whenever one of them changes and a reload will always fetch the new copy. -->
-  <link rel="stylesheet" href="styles.css?v=20261203a" />
+  <link rel="stylesheet" href="styles.css?v=20261203b" />
   <!-- The hero's way out: after its second screen the pyramids become the introduction's M and the hero hands over to it.
        With reduced motion the hero is a single, unpinned screen instead. -->
   <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("flow");</script>
@@ -54,7 +54,7 @@
       <div class="lens-sc lens-grey">
         <div class="grow-layer to" data-bg="studio" aria-hidden="true"><div class="grow-sun"></div><div class="grow-glow"></div></div>
         <div class="grow-layer from" data-bg="night" aria-hidden="true"><div class="grow-sun"></div><div class="grow-glow"></div></div>
-        <div class="grow-load" aria-hidden="true"><svg viewBox="0 0 44 20"><path pathLength="1" d="M0 20L11 0L22 20Z"/><path pathLength="1" d="M22 20L33 0L44 20Z"/></svg><span>Loading</span></div>
+        <div class="grow-load" aria-hidden="true"><svg></svg><span>Loading</span></div>
         <canvas class="grow-dust" aria-hidden="true"></canvas>
         <canvas class="lens-fx" aria-hidden="true"></canvas>
         <canvas class="grow-dust front" aria-hidden="true"></canvas>
@@ -393,9 +393,10 @@
     <p class="fine">© 2026 Mayck Cuellar. Designed and built in code.</p>
   </footer>
 
-  <script src="app.js?v=20261203a" defer></script>
-  <script src="askmark.js?v=20261203a" defer></script>
-  <script type="module" src="scene3d.js?v=20261203a"></script>
-  <script type="module" src="hero-grow.js?v=20261203a"></script>
+  <script src="hero-load.js?v=20261203b" defer></script>
+  <script src="app.js?v=20261203b" defer></script>
+  <script src="askmark.js?v=20261203b" defer></script>
+  <script type="module" src="scene3d.js?v=20261203b"></script>
+  <script type="module" src="hero-grow.js?v=20261203b"></script>
 </body>
 </html>

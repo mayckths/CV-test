@@ -47,7 +47,7 @@ html, body { height: 100%; overflow: hidden; }
   <section class="hero panel lens grow">
     <div class="lens-sc lens-grey">
       <div class="grow-layer from" data-bg="studio" aria-hidden="true"><div class="grow-sun"></div><div class="grow-glow"></div></div>
-      <div class="grow-load" aria-hidden="true"><svg viewBox="0 0 44 20"><path pathLength="1" d="M0 20L11 0L22 20Z"/><path pathLength="1" d="M22 20L33 0L44 20Z"/></svg><span>Loading</span></div>
+      <div class="grow-load" aria-hidden="true"><svg></svg><span>Loading</span></div>
       <canvas class="grow-dust" aria-hidden="true"></canvas>
       <canvas class="lens-fx" aria-hidden="true"></canvas>
       <canvas class="grow-dust front" aria-hidden="true"></canvas>
@@ -63,6 +63,7 @@ html, body { height: 100%; overflow: hidden; }
 <nav class="bg-pick" aria-label="Background">
   <button type="button" data-bg="studio">Studio</button><button type="button" data-bg="golden">Golden</button><button type="button" data-bg="sky">Sky</button><button type="button" data-bg="sunset">Sunset</button><button type="button" data-bg="pink">Pink</button><button type="button" data-bg="holo">Holo</button><button type="button" data-bg="dusk">Dusk</button><button type="button" data-bg="night">Night</button>
 </nav>
+<script src="../hero-load.js" defer></script>
 <script type="module" src="../hero-grow.js"></script>
 </body>
 </html>
