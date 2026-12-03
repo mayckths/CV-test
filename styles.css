@@ -546,6 +546,8 @@ main > .art { margin-top: clamp(64px, 9vw, 128px); }
 .wheel.live ~ .wheel-nav { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
 .wheel-prev, .wheel-next { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 @media (hover: hover) { .wheel-prev:hover, .wheel-next:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); } }
+/* With a mouse the cursor itself turns into the arrows over the wheel's sides, so the two buttons are only for touch. */
+@media (hover: hover) and (pointer: fine) { .wheel.live ~ .wheel-nav { display: none; } }
 @media (max-width: 700px) { .wheel.live { --s: min(66vw, 300px); } }
 
 /* Modal open / close, from transitions.dev (06-modal): the art spotlight's card */
