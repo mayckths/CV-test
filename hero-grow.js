@@ -495,7 +495,7 @@ async function init() {
     if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "grow-morph"); svg.setAttribute("aria-hidden", "true"); canvas.after(svg); }
     svgOn = morph > 0; if (!svgOn) { svg.innerHTML = ""; return; }
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    const t = morph, ink = getComputedStyle(panel).getPropertyValue("--lens-ink").trim() || "#1f1c1c", acc = "#5a3cf2", paper = "#fffaf5";
+    const t = morph, ink = getComputedStyle(panel).getPropertyValue("--lens-ink").trim() || "#1f1c1c", acc = "#4f6eae", paper = "#fffaf5";
     const wire = smooth(seg(t, 0.04, 0.24)) * (1 - smooth(seg(t, 0.5, 0.62)));
     const px = (v) => { const n = v.clone().project(camera); return [((n.x + 1) / 2) * W, ((1 - n.y) / 2) * H]; }, f1 = (n) => n.toFixed(1);
     const square = (p, size, stroke, o) => `<rect x="${f1(p[0] - size / 2)}" y="${f1(p[1] - size / 2)}" width="${size}" height="${size}" fill="${paper}" stroke="${stroke}" stroke-width="1.2" opacity="${o.toFixed(3)}"/>`;

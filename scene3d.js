@@ -52,7 +52,7 @@ function init() {
     const mat = new THREE.ShaderMaterial({
       depthTest: false, depthWrite: false,
       uniforms: {
-        uDeep: { value: srgb("#0d0730") }, uBase: { value: srgb("#22126d") }, uLight: { value: srgb("#4330c4") },
+        uDeep: { value: srgb("#0a0f1a") }, uBase: { value: srgb("#22304d") }, uLight: { value: srgb("#4f6eae") },
         uTime: { value: 0 }, uDpr: { value: 1 }, uPointer: { value: new THREE.Vector2(0.7, 0.3) }, uRes: { value: new THREE.Vector2(1, 1) },
       },
       vertexShader: `void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`,
@@ -141,7 +141,7 @@ function init() {
     uSpan: { value: new THREE.Vector2(PYR_W / 2, PH / 2) },   // half the pyramids' width and height, before scaling
     // On the beige footer the motes are drawn in the hero's blues instead of light tints.
     uRest: { value: 0.84 },
-    uFoot: { value: 0 }, uInkA: { value: new THREE.Color("#22126d") }, uInkB: { value: new THREE.Color("#5a3cf2") },
+    uFoot: { value: 0 }, uInkA: { value: new THREE.Color("#1c2a47") }, uInkB: { value: new THREE.Color("#4f6eae") },   // the hero's night blues, navy to steel, so they read on the beige
   };
   const pMat = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthTest: false, depthWrite: false,

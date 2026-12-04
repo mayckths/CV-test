@@ -79,6 +79,8 @@ The direction was pinned by Mayck from references and adapted to his own mark an
 
 ## Colors
 
+- Palette note, 4 Dec 2026 (Mayck: keep the palette consistent with the hero): the dark panels and the particles use the hero's night blues, not the old indigo and violet. --blue is #22304d and --blue-bg is the hero's Night ground (#22304d to #101829 to #0a0f1a, with a faint moon-blue glow, rgba(200, 216, 255)); the Ask panel's cursor light is a pale blue; text on dark is a blue-white (#eef2fb, muted #b7c2dc); the footer's particle pyramids run from navy #1c2a47 to steel blue #4f6eae so they read on the beige; the handles in the hero's way out and the browser tab icon follow. Where older notes below name #22126d, #0d0730, #4330c4 or #5a3cf2, read these instead. The orange accent, the violet focus ring and the stamps' own inks are unchanged.
+
 ### Primary
 - **Accent** (accent): headline phrases, quote marks, link arrows, the send button. Large type and fills only; small text on cream uses **Accent text**.
 - **Hero background:** a dark ground (#0d0730) with a haze of the blue (#22126d, lifting to #4330c4) that drifts, slides against the cursor and carries faint twinkling stars. The chat panel uses a still version with a pale blue light under the cursor. The footer is the page's beige (#f5ebe3).
