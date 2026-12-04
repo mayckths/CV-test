@@ -198,6 +198,34 @@ if (flow) {
   const wrapEl = document.querySelector(".hero-wrap");
   document.querySelectorAll('a[href="#about"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(window.scrollY + wrapEl.getBoundingClientRect().bottom - window.innerHeight); }));
 }
+// Say hi: the header pill opens a short form that emails Mayck. The form is posted to Web3Forms in the background
+// (it relays the message to his inbox), so the visitor stays on the page. Without a dialog or fetch, the pill stays
+// a plain link to LinkedIn.
+{
+  const dlg = document.querySelector(".hi-dialog"), pill = document.querySelector(".top .pill.hi");
+  if (dlg && pill && typeof dlg.showModal === "function" && window.fetch) {
+    const form = dlg.querySelector("#hi-form"), status = dlg.querySelector(".hi-status"), done = dlg.querySelector(".hi-done"), send = dlg.querySelector(".hi-send");
+    pill.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;              // a new-tab click still goes to LinkedIn
+      e.preventDefault(); done.hidden = true; form.hidden = false; status.textContent = ""; dlg.showModal(); form.elements.name.focus();
+    });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-hi-close]")) dlg.close(); });   // the backdrop or a close button
+    const sent = () => { form.reset(); form.hidden = true; done.hidden = false; done.querySelector("button").focus(); };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (form.elements.botcheck.checked) { sent(); return; }                     // a bot ticked the trap: look sent, send nothing
+      send.disabled = true; send.textContent = "Sending…"; status.textContent = "";
+      try {
+        const r = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });   // a plain form post, answered as JSON
+        const j = await r.json();
+        if (!j.success) throw new Error(j.message || "not sent");
+        sent();
+      } catch (err) {
+        status.textContent = "That didn't go through. Please try again in a moment, or message me on LinkedIn.";
+      } finally { send.disabled = false; send.textContent = "Send message"; }
+    });
+  }
+}
 // Header: hairline once scrolled, and mark the nav link for the section in view.
 const header = document.querySelector(".top");
 const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 8);

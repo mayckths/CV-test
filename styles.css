@@ -151,6 +151,34 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 .flow .scene { margin-top: -140vh; z-index: 1; }
 .flow .hero-roles { opacity: calc(clamp(0, (var(--hp, 0) - .14) * 4.5, 1) * (1 - min(1, var(--mo, 0) * 4))); }
 .flow .hero.lens > .hero-cue { opacity: calc(1 - clamp(0, (var(--mo, 0) - .85) * 6.67, 1)); }   /* the introduction brings its own */
+/* Say hi: a short form in a dialog that emails me (app.js posts it to Web3Forms in the background). */
+.hi-dialog { width: min(560px, calc(100vw - 2 * var(--gap))); max-height: calc(100dvh - 2 * var(--gap)); margin: auto; padding: 0; border: 0; border-radius: var(--r); background: var(--card); color: var(--ink); overflow: auto; overscroll-behavior: contain; box-shadow: 0 30px 80px -30px rgba(31, 28, 28, .6); }
+.hi-dialog::backdrop { background: rgba(31, 28, 28, .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hi-dialog[open] { animation: hi-in .35s cubic-bezier(.2, .7, .2, 1); }
+@keyframes hi-in { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+html:has(.hi-dialog[open]) { overflow: hidden; }
+.hi-card { position: relative; padding: clamp(26px, 5vw, 44px); }
+.hi-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+@media (hover: hover) { .hi-close:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); } }
+.hi-form, .hi-done { display: grid; gap: 14px; } .hi-done { justify-items: start; } .hi-form[hidden], .hi-done[hidden] { display: none; }
+.hi-kicker { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.hi-card h2 { margin: 0; padding-right: 48px; font: 700 clamp(32px, 6vw, 46px)/1 var(--display); letter-spacing: -0.045em; }
+.hi-card h2 em { font: 400 italic 1.06em/1 var(--serif); letter-spacing: -0.01em; color: var(--accent); }
+.hi-lede { margin: -4px 0 6px; color: var(--muted); }
+.hi-form label { display: grid; gap: 6px; }
+.hi-form label span { font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hi-form input[type="text"], .hi-form input[type="email"], .hi-form textarea { width: 100%; border: 1px solid var(--line-strong); border-radius: 14px; background: #fff; padding: 12px 14px; font: inherit; font-size: 16px; color: inherit; resize: vertical; transition: border-color .2s, box-shadow .2s; }   /* 16px keeps phones from zooming in on focus */
+.hi-form textarea { min-height: 120px; }
+.hi-form input:focus, .hi-form textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(31, 28, 28, .12); }
+.hi-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }   /* a trap for bots: people never see or tick it */
+.hi-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 6px; }
+.hi-send, .hi-done .pill { cursor: pointer; font: inherit; font-size: 15px; font-weight: 500; min-height: 48px; padding: 0 24px; }
+.hi-done .pill { background: none; color: inherit; }
+.hi-send[disabled] { opacity: .6; cursor: progress; }
+.hi-foot a { font-size: 14px; color: var(--muted); }
+.hi-status { min-height: 1.4em; margin: 0; font-size: 14px; color: var(--accent); }
+.hi-status:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .hi-dialog[open] { animation: none; } }
 /* The hero stays pinned for a second screen */
 .hero-wrap { height: 215vh; display: grid; }
 .hero-wrap > .hero.panel { grid-area: 1 / 1; align-self: start; position: sticky; top: var(--gap); }

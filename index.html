@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
   <!-- The ?v= on the page's own files is a version stamp. Browsers keep these files for ten minutes, so change the
        stamp whenever one of them changes and a reload will always fetch the new copy. -->
-  <link rel="stylesheet" href="styles.css?v=20261203c" />
+  <link rel="stylesheet" href="styles.css?v=20261204a" />
   <!-- The hero's way out: after its second screen the pyramids become the introduction's M and the hero hands over to it.
        With reduced motion the hero is a single, unpinned screen instead. -->
   <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("flow");</script>
@@ -44,7 +44,7 @@
         <a href="#ask">Ask</a>
       </nav>
     </div>
-    <a class="pill hi" href="https://www.linkedin.com/in/mayck69/" target="_blank" rel="noopener">Say hi</a>
+    <a class="pill hi" href="https://www.linkedin.com/in/mayck69/" target="_blank" rel="noopener" aria-haspopup="dialog">Say hi</a>
   </header>
 
   <main>
@@ -357,6 +357,38 @@
     <button type="button" class="spot-next spot-side" aria-label="Next piece"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </dialog>
 
+  <!-- SAY HI: a short form that emails me. app.js posts it to Web3Forms in the background; without scripts the form
+       still posts there, and the header pill still goes to LinkedIn. The access key is meant to be public: all it can
+       do is deliver a message to my inbox. -->
+  <dialog class="hi-dialog" aria-labelledby="hi-title">
+    <div class="hi-card">
+      <button type="button" class="hi-close" data-hi-close aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <form class="hi-form" id="hi-form" action="https://api.web3forms.com/submit" method="POST">
+        <p class="hi-kicker">Say hi</p>
+        <h2 id="hi-title">Send me a <em>message</em>.</h2>
+        <p class="hi-lede">It goes straight to my inbox.</p>
+        <input type="hidden" name="access_key" value="cf79e9c5-3180-403b-a9de-34aef2039516">
+        <input type="hidden" name="subject" value="New message from your portfolio">
+        <input type="hidden" name="from_name" value="Portfolio contact form">
+        <input type="checkbox" name="botcheck" class="hi-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label><span>Name</span><input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="120"></label>
+        <label><span>Message</span><textarea name="message" rows="5" required maxlength="3000"></textarea></label>
+        <div class="hi-foot">
+          <button class="pill solid hi-send" type="submit">Send message</button>
+          <a href="https://www.linkedin.com/in/mayck69/" target="_blank" rel="noopener">or message me on LinkedIn</a>
+        </div>
+        <p class="hi-status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="hi-done" hidden>
+        <p class="hi-kicker">Sent</p>
+        <h2>Thanks for <em>reaching out</em>.</h2>
+        <p class="hi-lede">Your message is in my inbox. I'll reply to the email you gave me.</p>
+        <button class="pill" type="button" data-hi-close>Close</button>
+      </div>
+    </div>
+  </dialog>
+
   <footer class="foot panel" id="contact">
     <div class="panel-bg" aria-hidden="true"></div>
     <div class="foot-main">
@@ -393,10 +425,10 @@
     <p class="fine">© 2026 Designed and built by Mayck Cuellar.</p>
   </footer>
 
-  <script src="hero-load.js?v=20261203c" defer></script>
-  <script src="app.js?v=20261203c" defer></script>
-  <script src="askmark.js?v=20261203c" defer></script>
-  <script type="module" src="scene3d.js?v=20261203c"></script>
-  <script type="module" src="hero-grow.js?v=20261203c"></script>
+  <script src="hero-load.js?v=20261204a" defer></script>
+  <script src="app.js?v=20261204a" defer></script>
+  <script src="askmark.js?v=20261204a" defer></script>
+  <script type="module" src="scene3d.js?v=20261204a"></script>
+  <script type="module" src="hero-grow.js?v=20261204a"></script>
 </body>
 </html>
