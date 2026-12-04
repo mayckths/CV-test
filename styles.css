@@ -161,9 +161,10 @@ html:has(.hi-dialog[open]) { overflow: hidden; }
 .hi-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 @media (hover: hover) { .hi-close:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); } }
 .hi-form, .hi-done { display: grid; gap: 14px; } .hi-done { justify-items: start; } .hi-form[hidden], .hi-done[hidden] { display: none; }
-.hi-kicker { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .hi-card h2 { margin: 0; padding-right: 48px; font: 700 clamp(32px, 6vw, 46px)/1 var(--display); letter-spacing: -0.045em; }
 .hi-card h2 em { font: 400 italic 1.06em/1 var(--serif); letter-spacing: -0.01em; color: var(--accent); }
+.hi-done h2 { white-space: nowrap; font-size: clamp(22px, 6.6vw, 38px); }   /* the thanks stays on one line */
+@media (max-width: 440px) { .hi-done { padding-top: 40px; } .hi-done h2 { padding-right: 0; } }   /* on phones it sits under the close button's row, so it has the full width */
 .hi-lede { margin: -4px 0 6px; color: var(--muted); }
 .hi-form label { display: grid; gap: 6px; }
 .hi-form label span { font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
