@@ -9,7 +9,7 @@
 - Design cycle time cut from 1 month to 1 week with the AI workflow he set up.
 
 ## Selected work
-- AI Assistant (Novo Platform). Conversational AI, web and Android. The in-app AI assistant for self-service support and servicing, designed end to end: start screen and suggested prompts, data patterns for status, stats, tables and payment summaries, error and retry states, and handoff to human agents. Then prototyped in the product's own codebases (React web, Android Compose). It is prototyped in code and has not launched yet.
+- AI Assistant (Novo Platform). Conversational AI, design system, branding, motion. The in-app AI assistant for self-service support and servicing, designed end to end on one UI kit. The kit connects the design systems on every platform (web app, Android, Claude Code and Figma tokens), so a change made once reaches all of them. The assistant's branding, its Lottie animations and their variations are all tied to the same kit. It has not launched yet.
 - Logitech G audio mixer (Logitech G). 0 to 1, interaction design, user testing. Led the 0 to 1 design of Logitech G's audio mixing platform as the sole dedicated designer: research, product structure, interaction model, high-fidelity prototypes and usability testing in a 5-month engagement. Result: a live product.
 - With Google Built-in Auto (Google, at Huge). Visual design, 3D, motion. Visual and 3D design for the first version of the With Google Built-in site. Result: 0 to 1 design.
 - AccuWeather app (AccuWeather, at Huge). UI design for tablet, Android and iOS. Result: the full app redesigned on Android and iOS.
