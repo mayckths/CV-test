@@ -217,7 +217,16 @@ async function init() {
   function fit() {
     W = panel.clientWidth; H = panel.clientHeight; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
     const visH = 2 * 10 * Math.tan(THREE.MathUtils.degToRad(15)), visW = visH * camera.aspect, narrow = camera.aspect < 0.9;
-    group.scale.setScalar(Math.min(0.74, (visW * 0.86) / 4.5)); baseY = narrow ? -visH * 0.09 : -0.78; group.position.y = baseY * (1 - centre);
+    // Where the pyramids stand. By default they fill the panel under the headline. A page can instead place them
+    // itself with three CSS numbers on the panel: --py-w (the share of the panel's width they span), --py-x and --py-y
+    // (how far their middle sits right of and below the panel's middle, as shares of its width and height). The view
+    // is slid sideways for that, so the pyramids look the same as when centred, and hero-load.js follows the same sums.
+    const cs = getComputedStyle(panel), num = (n) => parseFloat(cs.getPropertyValue(n)), pw = num("--py-w");
+    if (pw > 0) {
+      group.scale.setScalar(Math.min((visW * pw) / 4.5, (visH * 0.62) / 2.9)); baseY = 0;
+      camera.setViewOffset(W, H, -(num("--py-x") || 0) * W, -(num("--py-y") || 0) * H, W, H);
+    } else { camera.clearViewOffset(); group.scale.setScalar(Math.min(0.74, (visW * 0.86) / 4.5)); baseY = narrow ? -visH * 0.09 : -0.78; }
+    group.position.y = baseY * (1 - centre);
     group.updateMatrixWorld(true); camera.updateMatrixWorld(true); renderer.shadowMap.needsUpdate = true; dirty = true;
     sky.resize(W, H);
   }
@@ -466,7 +475,7 @@ async function init() {
   //     of them, landing exactly where the introduction's first shot shows the M, with its guides and fill.
   //     morph runs 0 to 1. The lines are SVG, drawn from the pyramids' real corners every frame, so the hand-over from
   //     the 3D scene has no seam.
-  let morph = 0, morphDirty = false, svg = null, svgOn = false, stoneOp = 1, floorY = -1, floorA = -1;
+  let morph = 0, morphDirty = false, svg = null, svgOn = false, stoneOp = 1, floorY = -1, floorX = -1, floorA = -1;
   const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
   const PYR = [-0.975, 0.975].map((cx) => [[cx, HGT / 2, 0], [cx - 1, -HGT / 2, 1], [cx + 1, -HGT / 2, 1], [cx + 1, -HGT / 2, -1], [cx - 1, -HGT / 2, -1]]);   // apex, then the base: front left, front right, back right, back left
   const FACES = [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [1, 2, 3]];       // front, right, back, left, base
@@ -575,8 +584,8 @@ async function init() {
     const ln = sky.lean(); if (Math.abs(ln - lean) > 0.0005) { lean = ln; rim.position.x = 5 + lean * 30; dirty = true; }   // the back light leans with the sun glow
     if ((dirty || morphDirty) && (morph > 0 || svgOn)) drawMorph(); morphDirty = false;
     if (dirty) {                                                                  // the Studio floor shadow sits under the pyramids wherever they are
-      const n = new THREE.Vector3(0, -HGT / 2, 0).applyMatrix4(group.matrixWorld).project(camera), fy = ((1 - n.y) / 2) * H + H * 0.015;
-      if (Math.abs(fy - floorY) > 0.5) { floorY = fy; panel.style.setProperty("--floor-y", fy.toFixed(1) + "px"); }
+      const n = new THREE.Vector3(0, -HGT / 2, 0).applyMatrix4(group.matrixWorld).project(camera), fy = ((1 - n.y) / 2) * H + H * 0.015, fx = ((n.x + 1) / 2) * W;
+      if (Math.abs(fy - floorY) > 0.5 || Math.abs(fx - floorX) > 0.5) { floorY = fy; floorX = fx; panel.style.setProperty("--floor-y", fy.toFixed(1) + "px"); panel.style.setProperty("--floor-x", fx.toFixed(1) + "px"); }
       if (stoneOp !== floorA) { floorA = stoneOp; panel.style.setProperty("--floor-a", stoneOp.toFixed(3)); }
     }
     if (dirty) { dirty = false; renderer.render(scene, camera); glFrames++; }

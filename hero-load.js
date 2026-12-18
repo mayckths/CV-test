@@ -11,10 +11,13 @@
   const EDGES = [[1, 2, 0, 4], [4, 1, 3, 4], [2, 3, 1, 4], [3, 4, 2, 4], [0, 1, 0, 3], [0, 2, 0, 1], [0, 3, 1, 2], [0, 4, 2, 3]];   // the base first, then up to the apex
   function draw() {
     if (panel.classList.contains("live") || panel.classList.contains("no3d")) return;
-    const W = panel.clientWidth, H = panel.clientHeight, asp = W / H, visH = 20 * T, sc = Math.min(0.74, (visH * asp * 0.86) / 4.5), y0 = (asp < 0.9 ? -visH * 0.09 : -0.78) * (1 - (+panel.dataset.centre || 0));
+    const W = panel.clientWidth, H = panel.clientHeight, asp = W / H, visH = 20 * T;
+    // A page can place the pyramids itself (--py-w, --py-x, --py-y on the panel; see fit() in hero-grow.js).
+    const cs = getComputedStyle(panel), num = (n) => parseFloat(cs.getPropertyValue(n)), pw = num("--py-w"), own = pw > 0, ox = own ? (num("--py-x") || 0) * W : 0, oy = own ? (num("--py-y") || 0) * H : 0;
+    const sc = own ? Math.min((visH * asp * pw) / 4.5, (visH * 0.62) / 2.9) : Math.min(0.74, (visH * asp * 0.86) / 4.5), y0 = own ? 0 : (asp < 0.9 ? -visH * 0.09 : -0.78) * (1 - (+panel.dataset.centre || 0));
     const cy = Math.cos(RY), sy = Math.sin(RY), cx = Math.cos(RX), sx = Math.sin(RX);
     const place = ([x, y, z]) => { x *= sc; y *= sc; z *= sc; const x1 = x * cy + z * sy, z1 = -x * sy + z * cy; return [x1, y * cx - z1 * sx + y0, y * sx + z1 * cx]; };   // scaled, turned, tilted, set down
-    const shot = ([x, y, z]) => { const d = 10 - z; return [((x / d / (T * asp) + 1) / 2) * W, ((1 - y / d / T) / 2) * H]; };
+    const shot = ([x, y, z]) => { const d = 10 - z; return [((x / d / (T * asp) + 1) / 2) * W + ox, ((1 - y / d / T) / 2) * H + oy]; };
     const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     let out = "", hi = H, x0 = W, x1 = 0;
     for (const c of CX) {

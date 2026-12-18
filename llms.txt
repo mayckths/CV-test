@@ -1,0 +1,38 @@
+# Mayck Cuellar, Lead Product Designer
+
+> Portfolio of Mayck Cuellar, a Lead Product Designer with 10+ years across fintech and consumer products for Novo, Google, Logitech G and AccuWeather, from discovery to launch. He designs and also builds: interaction, front-end prototypes and 3D. This file is a plain-text summary of https://mayckths.github.io/CV-test/ for AI assistants. Everything here is taken from the site.
+
+## Impact in numbers
+- 200,000+ businesses using the AI assistant he designed (Novo).
+- +242% lift on unique users after a referrals dashboard redesign.
+- 4+ design systems migrated to Figma for Google sumUX: Assistant, Nest, TV and Watch OS.
+- Design cycle time cut from 1 month to 1 week with the AI workflow he set up.
+
+## Selected work
+- AI Assistant (Novo Platform). Conversational AI, web and Android. The in-app AI assistant for self-service support and servicing, designed and shipped end to end: start screen and suggested prompts, data patterns for status, stats, tables and payment summaries, error and retry states, and handoff to human agents. Then prototyped in the product's own codebases (React web, Android Compose). Result: 200,000+ businesses using the assistant.
+- Logitech G audio mixer (Logitech G). 0 to 1, interaction design, user testing. Led the 0 to 1 design of Logitech G's audio mixing platform as the sole dedicated designer: research, product structure, interaction model, high-fidelity prototypes and usability testing in a 5-month engagement. Result: a live product.
+- With Google Built-in Auto (Google, at Huge). Visual design, 3D, motion. Visual and 3D design for the first version of the With Google Built-in site. Result: 0 to 1 design.
+- AccuWeather app (AccuWeather, at Huge). UI design for tablet, Android and iOS. Result: the full app redesigned on Android and iOS.
+- Also shipped: Design System Componetizer (a skill that builds Claude artifacts, Figma frames and GitHub PRs from one connected design system), Novo first time experience, Wear OS by Google site, Google TV site.
+
+## Experience
+- 2023 to now: Lead Product Designer, Novo. Core banking and growth journeys, the AI assistant, and the design team's AI strategy.
+- 2023: Senior UX/UI Designer, BairesDev for Logitech G. 0 to 1 design of an audio mixing platform, now a live product.
+- 2019 to 2023: Senior Visual Designer, Huge. Google, AccuWeather and Credit Acceptance. Managed 3 designers, mentored 4.
+- 2015 to 2019: Visual Designer, Bizagi. Web, editorial and email design plus front-end build for Latin America and Europe.
+
+## Education and certifications
+- MIT xPRO: Designing and Building AI Products and Services, 2026.
+- Claude Academy: AI Fluency for Creative Work, 2026.
+- Nielsen Norman Group: AI for Design Workflows, 2026.
+- RARE with Google: Leadership Academy Delegate, 2023.
+- UC San Diego: Interaction Design Specialization, 2017.
+- Universidad de los Andes: Professional Degree in Communications and Product Design, 2014.
+
+## What colleagues say
+- John Chang, Senior Product Designer at Netflix: "He is the type of designer that will push beyond the brief and get to the root of the requirements to make sure his solutions aren't just bandaid fixes."
+- Amar Mehta, Sr UX Program Manager at Google: "He was always known as someone who is not only reliable, but also delivers at premium quality every time."
+
+## Contact
+- LinkedIn: https://www.linkedin.com/in/mayck69/
+- The "Say hi" button on the site opens a short form that emails him.

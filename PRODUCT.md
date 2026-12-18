@@ -57,3 +57,5 @@ Read on desktop during hiring review and on phones when a link is shared. Visito
 3. Respect a hiring manager's time: the strongest evidence is findable within seconds.
 4. Honesty about AI: anything that looks generated or automated says what it is.
 - Hero since 28 Nov 2026: the meadow. "Lead Product Designer, crafting interaction & code" over two stone pyramids that turn toward the pointer; a meadow grows where the pointer passes and withers back, a click plants a flower. It opens at night and turns to the site's cream studio light as the second screen (the two roles) scrolls in. Before that (late November 2026) the hero was a light panel with two pyramids in blue motes and a pointer glare (hero-lens.js, kept in the repo but not loaded).
+
+- Preview, 18 Dec 2026: next.html is a portfolio-first layout of the same site (short hero with the pyramids at the right, numbers stripe, selected work with a page per case study, teams, art laboratory, ask, testimonials, background last). The live home page stays as it is until Mayck approves the preview.
