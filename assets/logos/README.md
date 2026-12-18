@@ -1,8 +1,6 @@
-Logos for "Teams I have worked with".
+Logos for "Teams I have worked with". Official files, unmodified; they are shown in grey on the page with CSS. All
+remain trademarks of their owners.
 
-- google.svg, accuweather.svg, logitech.svg, generalmotors.svg: brand marks from Simple Icons
-  (https://simpleicons.org, icon files released under CC0; the marks remain trademarks of their owners).
+- google.svg, accuweather.svg, logitech.svg, gm.svg, cinnabon.svg: from Wikimedia Commons.
+- bizagi.svg, bairesdev.svg, huge.svg, novo.svg, countingwomenswork.png: from each company's own website.
 - ekoomedia.png: supplied by Mayck, made transparent.
-
-Still set as text on the page until official files arrive (SVG preferred, one colour):
-Cinnabon, Huge, Bizagi, BairesDev, Novo, Counting Women's Work.

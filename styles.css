@@ -184,15 +184,14 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 .section-head.small { align-items: end; }
 .section-head.small h2 { font-size: clamp(38px, 5.6vw, 84px); line-height: .92; }
 .section-head.small p { max-width: 34ch; color: var(--muted); padding-bottom: 6px; }
-/* Teams: a grid of names and marks, in one quiet tone. */
+/* Teams: a grid of logos only, in one quiet grey; a logo shows its own colours on hover. --h is each logo's height, set
+   by eye so wide wordmarks and squarer marks carry the same weight. */
 .logo-grid { display: flex; flex-wrap: wrap; list-style: none; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
 .logo-grid li { flex: 1 1 calc(100% / 6); min-width: 0; height: clamp(104px, 11vw, 148px); display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: rgba(31, 28, 28, .7); transition: color .25s ease; }
-.logo-grid img { height: 26px; width: auto; flex: none; opacity: .68; transition: opacity .25s ease; }
-.logo-grid b { font: 600 clamp(16px, 1.5vw, 21px)/1.1 var(--display); letter-spacing: -0.03em; text-align: center; text-wrap: balance; }
-.logo-grid li.mark-only img { height: clamp(38px, 4vw, 52px); }
-@media (hover: hover) { .logo-grid li:hover { color: var(--ink); } .logo-grid li:hover img { opacity: 1; } }
+.logo-grid img { height: var(--h, 30px); width: auto; max-width: 76%; flex: none; object-fit: contain; filter: grayscale(1); mix-blend-mode: multiply; opacity: .74; transition: opacity .25s ease, filter .25s ease; }
+@media (hover: hover) { .logo-grid li:hover img { opacity: 1; filter: none; } }
 @media (max-width: 1000px) { .logo-grid li { flex-basis: 25%; } }
-@media (max-width: 620px) { .logo-grid li { flex-basis: 50%; height: 96px; } }
+@media (max-width: 620px) { .logo-grid li { flex-basis: 50%; height: 96px; } .logo-grid img { height: calc(var(--h, 30px) * .82); } }
 /* A case links to its own page. */
 .case-body .link.more { margin: 18px 18px 0 0; }
 /* Ask: a second way in, through the visitor's own AI. */
@@ -201,6 +200,16 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 .ask-ai-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .ask-ai .pill { border-color: var(--dark-line); color: var(--on-dark); min-height: 44px; }
 .ask-ai .pill:hover { background: var(--on-dark); border-color: var(--on-dark); color: var(--ink); }
+/* In this layout the Ask panel takes the hero's light ground instead of the night blue. */
+.ask-panel.light { --on-dark: var(--ink); --on-dark-muted: var(--muted); --dark-line: var(--line-strong); color: var(--ink); background: radial-gradient(520px circle at var(--sx) var(--sy), rgba(255, 255, 255, .9), transparent 70%), linear-gradient(#fffaf5, #f1e9df); box-shadow: inset 0 0 0 1px var(--line); }
+.ask-panel.light .msg.bot { background: rgba(31, 28, 28, .04); }
+.ask-panel.light .msg.bot a { color: var(--ink); text-decoration-color: var(--ink); }
+.ask-panel.light .a-list li::before { background: var(--ink); }
+.ask-panel.light .chips button { border-color: var(--line-strong); }
+.ask-panel.light .chips button:hover { border-color: var(--ink); background: rgba(31, 28, 28, .05); }
+.ask-panel.light .composer { background: #fff; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ask-panel.light .composer:focus-within { box-shadow: 0 0 0 2px var(--accent-bright); }
+.ask-panel.light .ask-ai .pill:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 /* Background: the CV part, last. */
 main > .background { padding-bottom: clamp(48px, 7vw, 96px); }
 .bg-cols { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 clamp(28px, 5vw, 88px); border-top: 1px solid var(--line-strong); }

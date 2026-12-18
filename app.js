@@ -5,9 +5,9 @@ const ANSWERS = [
     q: "Give me the 30-second version",
     keys: ["30", "short", "summary", "who", "about", "bio", "intro", "tldr"],
     html: `
-      <p>Lead Product Designer with 10+ years in fintech and consumer products. At Novo I own core banking and growth journeys, set the design team's AI strategy, and shipped the in-app AI assistant for a fintech.</p>
+      <p>Lead Product Designer with 10+ years in fintech and consumer products. At Novo I own core banking and growth journeys, set the design team's AI strategy, and designed the in-app AI assistant.</p>
       <div class="a-stats">
-        <div><b>200,000+</b><span>businesses using the AI assistant I designed</span></div>
+        <div><b>1 UI kit</b><span>keeping the web app, Claude Code and Figma tokens connected</span></div>
         <div><b>+242%</b><span>lift on unique users after referrals dashboard redesign</span></div>
         <div><b>4+</b><span>design systems for Google</span></div>
       </div>
@@ -20,7 +20,7 @@ const ANSWERS = [
     html: `
       <p>Three things, from product to tooling:</p>
       <ul class="a-list">
-        <li><a href="#ai-assistant">AI Assistant</a>: a fintech assistant live for 200,000+ businesses, with error, retry and trust states designed for non-deterministic answers.</li>
+        <li><a href="#ai-assistant">AI Assistant</a>: a fintech assistant designed end to end and prototyped in code, with error, retry and trust states designed for non-deterministic answers.</li>
         <li><a href="#componetizer">Design System Componetizer</a>: a tool on a custom Claude skill that creates screens in VS Code, Claude artifacts and Figma from one connected design system.</li>
         <li>The team's AI workflow: Figma MCP and Code Connect linking the design system to the codebase, with a review step for accuracy and compliance.</li>
       </ul>`,
@@ -35,7 +35,7 @@ const ANSWERS = [
         <tbody>
           <tr><td><a href="#onboarding">First time experience</a></td><td>Activation rate, first month</td><td>+50%</td></tr>
           <tr><td>Referrals dashboard</td><td>Lift on unique users after redesign</td><td>+242%</td></tr>
-          <tr><td><a href="#ai-assistant">AI Assistant</a></td><td>Businesses with the assistant live</td><td>200,000+</td></tr>
+          <tr><td>AI-assisted design system</td><td>Web app, Claude Code and Figma tokens on one UI kit</td><td>Always in sync</td></tr>
           <tr><td>AI workflow</td><td>Design cycle time</td><td>1 mo → 1 wk</td></tr>
           <tr><td>Google at Huge</td><td>Components migrated to Figma</td><td>200+</td></tr>
         </tbody>

@@ -45,7 +45,8 @@ Read on desktop during hiring review and on phones when a link is shared. Visito
 
 ## Evidence on Hand
 
-- Impact numbers from the CV: the fintech AI assistant used by 200,000+ businesses (figure supplied by Mayck in November 2026; the project is shown as "AI Assistant" and is not named after Novo); +50% activation in the first month after the Days 0 to 30 redesign; 4+ design systems for Google surfaces; design cycle time from 1 month to 1 week.
+- Correction, 18 Dec 2026: the "200,000+ businesses" figure for the AI assistant was a test value; the assistant has not launched. It is removed everywhere (stat, case card, chat answers, llms.txt) and the first proof point is now the AI-assisted design system that keeps the web app, Claude Code and Figma tokens connected to one UI kit. Do not describe the assistant as shipped or live.
+- Impact numbers from the CV (superseded where they mention 200,000+): the fintech AI assistant used by 200,000+ businesses (figure supplied by Mayck in November 2026; the project is shown as "AI Assistant" and is not named after Novo); +50% activation in the first month after the Days 0 to 30 redesign; 4+ design systems for Google surfaces; design cycle time from 1 month to 1 week.
 - Recommendations from John Chang (Senior Product Designer @ Netflix), Amar Mehta (Sr UX Program Manager @ Google) and Tim Burton (VP of Marketing @ Bizagi, who managed Mayck directly for over 3 years), linked to LinkedIn.
 - Project media in assets/ taken from mayck.design (stills and looping videos converted from the original GIFs).
 - No real Ask Novo screenshots: the Ask Novo visual is a coded mock-up. Do not fabricate further metrics, clients or quotes.

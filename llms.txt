@@ -3,13 +3,13 @@
 > Portfolio of Mayck Cuellar, a Lead Product Designer with 10+ years across fintech and consumer products for Novo, Google, Logitech G and AccuWeather, from discovery to launch. He designs and also builds: interaction, front-end prototypes and 3D. This file is a plain-text summary of https://mayckths.github.io/CV-test/ for AI assistants. Everything here is taken from the site.
 
 ## Impact in numbers
-- 200,000+ businesses using the AI assistant he designed (Novo).
+- One UI kit that keeps the web app, Claude Code and Figma tokens connected: an AI-assisted design system he created.
 - +242% lift on unique users after a referrals dashboard redesign.
 - 4+ design systems migrated to Figma for Google sumUX: Assistant, Nest, TV and Watch OS.
 - Design cycle time cut from 1 month to 1 week with the AI workflow he set up.
 
 ## Selected work
-- AI Assistant (Novo Platform). Conversational AI, web and Android. The in-app AI assistant for self-service support and servicing, designed and shipped end to end: start screen and suggested prompts, data patterns for status, stats, tables and payment summaries, error and retry states, and handoff to human agents. Then prototyped in the product's own codebases (React web, Android Compose). Result: 200,000+ businesses using the assistant.
+- AI Assistant (Novo Platform). Conversational AI, web and Android. The in-app AI assistant for self-service support and servicing, designed end to end: start screen and suggested prompts, data patterns for status, stats, tables and payment summaries, error and retry states, and handoff to human agents. Then prototyped in the product's own codebases (React web, Android Compose). It is prototyped in code and has not launched yet.
 - Logitech G audio mixer (Logitech G). 0 to 1, interaction design, user testing. Led the 0 to 1 design of Logitech G's audio mixing platform as the sole dedicated designer: research, product structure, interaction model, high-fidelity prototypes and usability testing in a 5-month engagement. Result: a live product.
 - With Google Built-in Auto (Google, at Huge). Visual design, 3D, motion. Visual and 3D design for the first version of the With Google Built-in site. Result: 0 to 1 design.
 - AccuWeather app (AccuWeather, at Huge). UI design for tablet, Android and iOS. Result: the full app redesigned on Android and iOS.
