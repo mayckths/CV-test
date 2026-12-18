@@ -184,14 +184,20 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 .section-head.small { align-items: end; }
 .section-head.small h2 { font-size: clamp(38px, 5.6vw, 84px); line-height: .92; }
 .section-head.small p { max-width: 34ch; color: var(--muted); padding-bottom: 6px; }
-/* Teams: a grid of logos only, in one quiet grey; a logo shows its own colours on hover. --h is each logo's height, set
-   by eye so wide wordmarks and squarer marks carry the same weight. */
-.logo-grid { display: flex; flex-wrap: wrap; list-style: none; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-.logo-grid li { flex: 1 1 calc(100% / 6); min-width: 0; height: clamp(104px, 11vw, 148px); display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: rgba(31, 28, 28, .7); transition: color .25s ease; }
-.logo-grid img { height: var(--h, 30px); width: auto; max-width: 76%; flex: none; object-fit: contain; filter: grayscale(1); mix-blend-mode: multiply; opacity: .74; transition: opacity .25s ease, filter .25s ease; }
-@media (hover: hover) { .logo-grid li:hover img { opacity: 1; filter: none; } }
-@media (max-width: 1000px) { .logo-grid li { flex-basis: 25%; } }
-@media (max-width: 620px) { .logo-grid li { flex-basis: 50%; height: 96px; } .logo-grid img { height: calc(var(--h, 30px) * .82); } }
+/* Teams: one row of logos only, in one quiet grey, drifting sideways in a loop (two copies of the list, each sliding
+   its own width, so there is no seam). It pauses under the pointer and a logo shows its own colours on hover. --h is
+   each logo's height, set by eye so wide wordmarks and squarer marks carry the same weight. With reduced motion the
+   row stands still and scrolls by hand. */
+main > .teams { max-width: none; padding-inline: 0; }
+.teams .section-head { max-width: var(--max); margin-inline: auto; padding-inline: var(--pad); }
+.logo-slider { display: flex; overflow: hidden; border-block: 1px solid var(--line); -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); }
+.logo-track { flex: none; display: flex; align-items: center; list-style: none; animation: logo-slide 46s linear infinite; }
+.logo-track li { flex: none; height: clamp(112px, 12vw, 156px); display: grid; place-items: center; padding-inline: clamp(26px, 3.6vw, 56px); }
+.logo-track img { height: var(--h, 34px); width: auto; filter: grayscale(1); mix-blend-mode: multiply; opacity: .74; transition: opacity .25s ease, filter .25s ease; }
+@keyframes logo-slide { to { transform: translateX(-100%); } }
+@media (hover: hover) { .logo-slider:hover .logo-track { animation-play-state: paused; } .logo-track li:hover img { opacity: 1; filter: none; } }
+@media (max-width: 620px) { .logo-track { animation-duration: 34s; } .logo-track li { height: 104px; padding-inline: 22px; } .logo-track img { height: calc(var(--h, 34px) * .8); } }
+@media (prefers-reduced-motion: reduce) { .logo-slider { overflow-x: auto; -webkit-mask-image: none; mask-image: none; } .logo-track { animation: none; } .logo-track[aria-hidden="true"] { display: none; } }
 /* A case links to its own page. */
 .case-body .link.more { margin: 18px 18px 0 0; }
 /* Ask: a second way in, through the visitor's own AI. */
