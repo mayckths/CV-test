@@ -186,8 +186,8 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 .section-head.small { align-items: end; }
 .section-head.small h2 { font-size: clamp(38px, 5.6vw, 84px); line-height: .92; }
 .section-head.small p { max-width: 34ch; color: var(--muted); padding-bottom: 6px; }
-/* Teams: one row of logos only, in one quiet grey, drifting sideways in a loop (two copies of the list, each sliding
-   its own width, so there is no seam). It pauses under the pointer and a logo shows its own colours on hover. --h is
+/* Teams: one row of logos only, all in exactly the same grey, drifting sideways in a loop (two copies of the list, each
+   sliding its own width, so there is no seam). It pauses under the pointer and a logo darkens on hover. --h is
    each logo's height, set by eye so wide wordmarks and squarer marks carry the same weight. With reduced motion the
    row stands still and scrolls by hand. */
 main > .teams { max-width: none; padding-inline: 0; }
@@ -195,9 +195,9 @@ main > .teams { max-width: none; padding-inline: 0; }
 .logo-slider { display: flex; overflow: hidden; border-block: 1px solid var(--line); -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); }
 .logo-track { flex: none; display: flex; align-items: center; list-style: none; animation: logo-slide 46s linear infinite; }
 .logo-track li { flex: none; height: clamp(112px, 12vw, 156px); display: grid; place-items: center; padding-inline: clamp(26px, 3.6vw, 56px); }
-.logo-track img { height: var(--h, 34px); width: auto; filter: grayscale(1); mix-blend-mode: multiply; opacity: .74; transition: opacity .25s ease, filter .25s ease; }
+.logo-track img { height: var(--h, 34px); width: auto; opacity: .58; transition: opacity .25s ease; }   /* one-colour files in the page's ink, all at the same strength */
 @keyframes logo-slide { to { transform: translateX(-100%); } }
-@media (hover: hover) { .logo-slider:hover .logo-track { animation-play-state: paused; } .logo-track li:hover img { opacity: 1; filter: none; } }
+@media (hover: hover) { .logo-slider:hover .logo-track { animation-play-state: paused; } .logo-track li:hover img { opacity: 1; } }
 @media (max-width: 620px) { .logo-track { animation-duration: 34s; } .logo-track li { height: 104px; padding-inline: 22px; } .logo-track img { height: calc(var(--h, 34px) * .8); } }
 @media (prefers-reduced-motion: reduce) { .logo-slider { overflow-x: auto; -webkit-mask-image: none; mask-image: none; } .logo-track { animation: none; } .logo-track[aria-hidden="true"] { display: none; } }
 /* A case links to its own page. */
