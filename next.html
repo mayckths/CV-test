@@ -25,7 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
   <!-- The ?v= on the page's own files is a version stamp. Browsers keep these files for ten minutes, so change the
        stamp whenever one of them changes and a reload will always fetch the new copy. -->
-  <link rel="stylesheet" href="styles.css?v=20261218f" />
+  <link rel="stylesheet" href="styles.css?v=20261218g" />
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -33,7 +33,7 @@
     } }
   </script>
 </head>
-<body>
+<body class="folio">
   <canvas id="stage" aria-hidden="true"></canvas>
   <a class="skip" href="#work">Skip to work</a>
 
@@ -197,32 +197,32 @@
       <!-- One row of logos that drifts sideways in a loop. The second list is a copy, so the loop has no seam. -->
       <div class="logo-slider">
         <ul class="logo-track">
-          <li><img src="assets/logos/mono/google.png" alt="Google" style="--h: 38px" /></li>
-          <li><img src="assets/logos/mono/accuweather.png" alt="AccuWeather" style="--h: 32px" /></li>
-          <li><img src="assets/logos/mono/logitech.png" alt="Logitech" style="--h: 36px" /></li>
-          <li><img src="assets/logos/mono/novo.png" alt="Novo" style="--h: 32px" /></li>
-          <li><img src="assets/logos/mono/gm.png" alt="General Motors" style="--h: 54px" /></li>
-          <li><img src="assets/logos/mono/huge.png" alt="Huge" style="--h: 38px" /></li>
-          <li><img src="assets/logos/mono/uniandes.png" alt="Universidad de los Andes" style="--h: 60px" /></li>
-          <li><img src="assets/logos/mono/bizagi.png" alt="Bizagi" style="--h: 40px" /></li>
-          <li><img src="assets/logos/mono/bairesdev.png" alt="BairesDev" style="--h: 32px" /></li>
-          <li><img src="assets/logos/mono/cinnabon.png" alt="Cinnabon" style="--h: 50px" /></li>
-          <li><img src="assets/logos/mono/countingwomenswork.png" alt="Counting Women&#39;s Work" style="--h: 60px" /></li>
-          <li><img src="assets/logos/mono/ekoomedia.png" alt="Ekoo Media" style="--h: 50px" /></li>
+          <li style="--h: 38px"><img class="mono" src="assets/logos/mono/google.png" alt="Google" /><img class="color" src="assets/logos/color/google.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 32px"><img class="mono" src="assets/logos/mono/accuweather.png" alt="AccuWeather" /><img class="color" src="assets/logos/color/accuweather.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 36px"><img class="mono" src="assets/logos/mono/logitech.png" alt="Logitech" /><img class="color" src="assets/logos/color/logitech.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 32px"><img class="mono" src="assets/logos/mono/novo.png" alt="Novo" /><img class="color" src="assets/logos/color/novo.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 54px"><img class="mono" src="assets/logos/mono/gm.png" alt="General Motors" /><img class="color" src="assets/logos/color/gm.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 38px"><img class="mono" src="assets/logos/mono/huge.png" alt="Huge" /><img class="color" src="assets/logos/color/huge.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 46px"><img class="mono" src="assets/logos/mono/uniandes.png" alt="Universidad de los Andes" /><img class="color" src="assets/logos/color/uniandes.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 40px"><img class="mono" src="assets/logos/mono/bizagi.png" alt="Bizagi" /><img class="color" src="assets/logos/color/bizagi.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 32px"><img class="mono" src="assets/logos/mono/bairesdev.png" alt="BairesDev" /><img class="color" src="assets/logos/color/bairesdev.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 50px"><img class="mono" src="assets/logos/mono/cinnabon.png" alt="Cinnabon" /><img class="color" src="assets/logos/color/cinnabon.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 60px"><img class="mono" src="assets/logos/mono/countingwomenswork.png" alt="Counting Women&#39;s Work" /><img class="color" src="assets/logos/color/countingwomenswork.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 50px"><img class="mono" src="assets/logos/mono/ekoomedia.png" alt="Ekoo Media" /><img class="color" src="assets/logos/color/ekoomedia.png" alt="" aria-hidden="true" /></li>
         </ul>
         <ul class="logo-track" aria-hidden="true">
-          <li><img src="assets/logos/mono/google.png" alt="" style="--h: 38px" /></li>
-          <li><img src="assets/logos/mono/accuweather.png" alt="" style="--h: 32px" /></li>
-          <li><img src="assets/logos/mono/logitech.png" alt="" style="--h: 36px" /></li>
-          <li><img src="assets/logos/mono/novo.png" alt="" style="--h: 32px" /></li>
-          <li><img src="assets/logos/mono/gm.png" alt="" style="--h: 54px" /></li>
-          <li><img src="assets/logos/mono/huge.png" alt="" style="--h: 38px" /></li>
-          <li><img src="assets/logos/mono/uniandes.png" alt="" style="--h: 60px" /></li>
-          <li><img src="assets/logos/mono/bizagi.png" alt="" style="--h: 40px" /></li>
-          <li><img src="assets/logos/mono/bairesdev.png" alt="" style="--h: 32px" /></li>
-          <li><img src="assets/logos/mono/cinnabon.png" alt="" style="--h: 50px" /></li>
-          <li><img src="assets/logos/mono/countingwomenswork.png" alt="" style="--h: 60px" /></li>
-          <li><img src="assets/logos/mono/ekoomedia.png" alt="" style="--h: 50px" /></li>
+          <li style="--h: 38px"><img class="mono" src="assets/logos/mono/google.png" alt="" /><img class="color" src="assets/logos/color/google.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 32px"><img class="mono" src="assets/logos/mono/accuweather.png" alt="" /><img class="color" src="assets/logos/color/accuweather.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 36px"><img class="mono" src="assets/logos/mono/logitech.png" alt="" /><img class="color" src="assets/logos/color/logitech.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 32px"><img class="mono" src="assets/logos/mono/novo.png" alt="" /><img class="color" src="assets/logos/color/novo.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 54px"><img class="mono" src="assets/logos/mono/gm.png" alt="" /><img class="color" src="assets/logos/color/gm.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 38px"><img class="mono" src="assets/logos/mono/huge.png" alt="" /><img class="color" src="assets/logos/color/huge.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 46px"><img class="mono" src="assets/logos/mono/uniandes.png" alt="" /><img class="color" src="assets/logos/color/uniandes.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 40px"><img class="mono" src="assets/logos/mono/bizagi.png" alt="" /><img class="color" src="assets/logos/color/bizagi.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 32px"><img class="mono" src="assets/logos/mono/bairesdev.png" alt="" /><img class="color" src="assets/logos/color/bairesdev.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 50px"><img class="mono" src="assets/logos/mono/cinnabon.png" alt="" /><img class="color" src="assets/logos/color/cinnabon.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 60px"><img class="mono" src="assets/logos/mono/countingwomenswork.png" alt="" /><img class="color" src="assets/logos/color/countingwomenswork.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 50px"><img class="mono" src="assets/logos/mono/ekoomedia.png" alt="" /><img class="color" src="assets/logos/color/ekoomedia.png" alt="" aria-hidden="true" /></li>
         </ul>
       </div>
     </section>
@@ -345,12 +345,13 @@
       <div class="bg-cols">
         <div>
           <h3>Experience</h3>
-          <ol class="timeline">
-            <li><span class="when">2023 to now</span><div><b>Lead Product Designer</b> · Novo</div></li>
-            <li><span class="when">2023</span><div><b>Senior UX/UI Designer</b> · BairesDev for Logitech G</div></li>
-            <li><span class="when">2019 to 2023</span><div><b>Senior Visual Designer</b> · Huge</div></li>
-            <li><span class="when">2015 to 2019</span><div><b>Visual Designer</b> · Bizagi</div></li>
-          </ol>
+          <ul class="certs">
+            <li><b>Novo</b> <span>Lead Product Designer · 2023 to now</span></li>
+            <li><b>BairesDev for Logitech G</b> <span>Senior UX/UI Designer · 2023</span></li>
+            <li><b>Huge</b> <span>Senior Visual Designer · 2019 to 2023</span></li>
+            <li><b>Bizagi</b> <span>Visual Designer · 2015 to 2019</span></li>
+            <li><b>General Motors</b> <span>Design Intern · 2013</span></li>
+          </ul>
         </div>
         <div>
           <h3>Education and certifications</h3>
@@ -454,10 +455,10 @@
     <p class="fine">© 2026 Designed and built by Mayck Cuellar.</p>
   </footer>
 
-  <script src="hero-load.js?v=20261218f" defer></script>
-  <script src="app.js?v=20261218f" defer></script>
-  <script src="askmark.js?v=20261218f" defer></script>
-  <script type="module" src="scene3d.js?v=20261218f"></script>
-  <script type="module" src="hero-grow.js?v=20261218f"></script>
+  <script src="hero-load.js?v=20261218g" defer></script>
+  <script src="app.js?v=20261218g" defer></script>
+  <script src="askmark.js?v=20261218g" defer></script>
+  <script type="module" src="scene3d.js?v=20261218g"></script>
+  <script type="module" src="hero-grow.js?v=20261218g"></script>
 </body>
 </html>
