@@ -157,18 +157,19 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 /* Hero: a light panel, shorter than the screen so the work shows below it. The name, the role and a short introduction
    on the left; the pyramids on the right (--py-* place them, read by hero-grow.js and hero-load.js). */
 .hero.split { height: clamp(520px, 74svh, 760px); min-height: 0; --py-w: .4; --py-x: .23; --py-y: .05; }
-.split-copy { position: absolute; z-index: 1; inset: 0 auto 0 0; width: min(54%, 780px); display: grid; align-content: center; justify-items: start; gap: 18px; padding: 80px 0 30px clamp(22px, 4vw, 56px); }
+.split-copy { position: absolute; z-index: 1; inset: 0 auto 0 0; width: min(58%, 880px); display: grid; align-content: center; justify-items: start; gap: 18px; padding: 80px 0 30px clamp(22px, 4vw, 56px); }
 .split-name { font: 500 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-.split-hl { font: 800 clamp(40px, 5.3vw, 86px)/.9 var(--display); letter-spacing: -0.055em; text-wrap: balance; }
+.split-hl { font: 800 clamp(30px, 4.9vw, 84px)/.9 var(--display); letter-spacing: -0.055em; }
+.split-hl .b { white-space: nowrap; }   /* the role stays on one line at every width: the size follows the column */
 .split-hl .w { display: block; margin-top: .1em; font: 400 italic .78em/.95 var(--serif); letter-spacing: -0.025em; }
-.split-blurb { max-width: 37ch; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+.split-blurb { max-width: 40ch; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
 .split-blurb strong { font-weight: 600; }
 .split-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .split-cta .pill { min-height: 48px; padding: 0 22px; font-size: 15px; }
 @media (max-width: 820px) {
   .hero.split { height: 92svh; min-height: 640px; max-height: 860px; --py-w: .8; --py-x: 0; --py-y: .24; }   /* stacked: the words, then the pyramids */
   .split-copy { inset: 0 0 auto 0; width: auto; align-content: start; gap: 14px; padding: 88px 22px 0; }
-  .split-hl { font-size: clamp(40px, 12.4vw, 64px); }
+  .split-hl { font-size: min(64px, calc((100vw - 64px) / 9.95)); }   /* one line across the phone's width */
 }
 /* The numbers, as one stripe under the hero. */
 .figures dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line-strong); }
@@ -179,6 +180,7 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 @media (max-width: 860px) {
   .figures dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .figures dl > div { padding-inline: 14px; } .figures dl > div:nth-child(odd) { border-left: 0; padding-left: 0; } .figures dl > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .figures dt { font-size: clamp(20px, 6.6vw, 40px); }   /* "1 mo → 1 wk" has to fit half a phone's width */
 }
 /* A quieter section heading, for the sections that are not the main event. */
 .section-head.small { align-items: end; }
