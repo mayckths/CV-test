@@ -27,7 +27,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
   <!-- The ?v= on the page's own files is a version stamp. Browsers keep these files for ten minutes, so change the
        stamp whenever one of them changes and a reload will always fetch the new copy. -->
-  <link rel="stylesheet" href="styles.css?v=20261227q" />
+  <link rel="stylesheet" href="styles.css?v=20261227r" />
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -224,7 +224,7 @@
           <li style="--h: 36px"><img class="mono" src="assets/logos/mono/logitech.png" alt="Logitech" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/logitech.png" alt="" aria-hidden="true" /></li>
           <li style="--h: 32px"><img class="mono" src="assets/logos/mono/novo.png" alt="Novo" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/novo.png" alt="" aria-hidden="true" /></li>
           <li style="--h: 54px"><img class="mono" src="assets/logos/mono/gm.png" alt="General Motors" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/gm.png" alt="" aria-hidden="true" /></li>
-          <li style="--h: 38px"><img class="mono" src="assets/logos/mono/huge.png" alt="Huge" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/huge.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 38px"><img class="mono" src="assets/logos/mono/huge.png" alt="Huge" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/huge.png" data-on-black="#ea338e" alt="" aria-hidden="true" /></li>
           <li style="--h: 46px"><img class="mono" src="assets/logos/mono/uniandes.png" alt="Universidad de los Andes" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/uniandes.png" alt="" aria-hidden="true" /></li>
           <li style="--h: 40px"><img class="mono" src="assets/logos/mono/bizagi.png" alt="Bizagi" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/bizagi.png" alt="" aria-hidden="true" /></li>
           <li style="--h: 32px"><img class="mono" src="assets/logos/mono/bairesdev.png" alt="BairesDev" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/bairesdev.png" alt="" aria-hidden="true" /></li>
@@ -238,7 +238,7 @@
           <li style="--h: 36px"><img class="mono" src="assets/logos/mono/logitech.png" alt="" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/logitech.png" alt="" aria-hidden="true" /></li>
           <li style="--h: 32px"><img class="mono" src="assets/logos/mono/novo.png" alt="" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/novo.png" alt="" aria-hidden="true" /></li>
           <li style="--h: 54px"><img class="mono" src="assets/logos/mono/gm.png" alt="" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/gm.png" alt="" aria-hidden="true" /></li>
-          <li style="--h: 38px"><img class="mono" src="assets/logos/mono/huge.png" alt="" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/huge.png" alt="" aria-hidden="true" /></li>
+          <li style="--h: 38px"><img class="mono" src="assets/logos/mono/huge.png" alt="" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/huge.png" data-on-black="#ea338e" alt="" aria-hidden="true" /></li>
           <li style="--h: 46px"><img class="mono" src="assets/logos/mono/uniandes.png" alt="" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/uniandes.png" alt="" aria-hidden="true" /></li>
           <li style="--h: 40px"><img class="mono" src="assets/logos/mono/bizagi.png" alt="" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/bizagi.png" alt="" aria-hidden="true" /></li>
           <li style="--h: 32px"><img class="mono" src="assets/logos/mono/bairesdev.png" alt="" decoding="async" fetchpriority="low" /><img class="color" data-src="assets/logos/color/bairesdev.png" alt="" aria-hidden="true" /></li>
@@ -491,13 +491,13 @@
     <p class="fine">© 2026 Designed and built by Mayck Cuellar.</p>
   </footer>
 
-  <script src="hero-load.js?v=20261227q" defer></script>
-  <script src="app.js?v=20261227q" defer></script>
-  <script src="askmark.js?v=20261227q" defer></script>
+  <script src="hero-load.js?v=20261227r" defer></script>
+  <script src="app.js?v=20261227r" defer></script>
+  <script src="askmark.js?v=20261227r" defer></script>
   <!-- The 3D scenes are fetched once the page has painted, so the words and the work never wait for them. -->
   <script>
     (function () {
-      var go = function () { ["hero-grow.js?v=20261227q", "scene3d.js?v=20261227q"].forEach(function (src) { var el = document.createElement("script"); el.type = "module"; el.src = src; document.body.appendChild(el); }); };
+      var go = function () { ["hero-grow.js?v=20261227r", "scene3d.js?v=20261227r"].forEach(function (src) { var el = document.createElement("script"); el.type = "module"; el.src = src; document.body.appendChild(el); }); };
       var soon = function () { requestAnimationFrame(function () { setTimeout(go, 0); }); };
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", soon); else soon();
     })();

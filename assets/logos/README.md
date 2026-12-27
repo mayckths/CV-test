@@ -14,3 +14,7 @@ Women's Work file is removed; every other logo is simply filled with the one col
 color/ holds the same renders in their own colours, cropped to exactly the same pixel size as their mono twins. The page
 stacks the two and cross-fades to colour on hover, so the two files of a logo must always be regenerated together.
 The colour files are fetched only on devices with a pointer that can hover, when the row comes near the screen.
+
+On the preview the cursor shows the logos through a black lens. There the page turns only black ink to white, in the
+browser, and leaves brand colours as they are. A brand whose logo has its own colour on black names it with
+data-on-black on its colour image (Huge: #ea338e). No file here is changed for that.

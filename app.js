@@ -1166,11 +1166,14 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
       let inked = 0, light = 0;
       for (let k = 0; k < p.length; k += 4) if (p[k + 3] > 128) { inked++; if (0.2126 * p[k] + 0.7152 * p[k + 1] + 0.0722 * p[k + 2] > 217) light++; }
       if (light > inked * 0.04) { lit.set(key, key); return key; }
+      // Black ink turns white, unless the brand has its own colour for a black ground (data-on-black: Huge's magenta).
+      const own = /^#[0-9a-f]{6}$/i.test(img.dataset.onBlack || "") ? img.dataset.onBlack : "#ffffff";
+      const [tr, tg, tb] = [1, 3, 5].map((n) => parseInt(own.slice(n, n + 2), 16));
       for (let k = 0; k < p.length; k += 4) {
         if (!p[k + 3]) continue;
-        // Only black and near-black ink turns white. A brand colour keeps its exact value, however deep (Novo's blue).
+        // Only black and near-black ink changes. A brand colour keeps its exact value, however deep (Novo's blue).
         const v = Math.max(p[k], p[k + 1], p[k + 2]) / 255, t = Math.min(1, Math.max(0, (0.4 - v) / 0.14));
-        if (t) { p[k] += (255 - p[k]) * t; p[k + 1] += (255 - p[k + 1]) * t; p[k + 2] += (255 - p[k + 2]) * t; }
+        if (t) { p[k] += (tr - p[k]) * t; p[k + 1] += (tg - p[k + 1]) * t; p[k + 2] += (tb - p[k + 2]) * t; }
       }
       g.putImageData(d, 0, 0); url = c.toDataURL();
     } catch (e) { /* keep the file as it is */ }
