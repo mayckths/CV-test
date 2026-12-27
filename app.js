@@ -1180,10 +1180,10 @@ if (spot && typeof spot.showModal === "function") {
 if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and (pointer: fine)").matches) {
   const tip = document.createElement("div");
   tip.className = "wheel-cursor page-cursor"; tip.setAttribute("aria-hidden", "true");
-  // an arrow, a word in the circle, a small label beside the pointer, and a ring for the logos
-  tip.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span><b></b><i></i>';
+  // Always a black circle: with an arrow, with a word, or larger as a lens over the logos
+  tip.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span><i><em></em></i>';
   document.body.appendChild(tip);
-  const word = tip.querySelector("span"), hint = tip.querySelector("b");
+  const word = tip.querySelector("span"), pane = tip.querySelector("em");
   const heroEl = document.querySelector(".hero.grow"), slider = document.querySelector(".logo-slider");
   const cardList = stack ? [...stack.children] : [];
   const BUSY = "a, button, input, textarea, select, summary, label, video[controls], [role=button]";
@@ -1204,7 +1204,7 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
   const zoneAt = (t) => {
     if (!t || !t.closest || t.closest(".top, dialog, .wheel, .skip")) return null;
     if (t.closest(".figures dl > div")) return { way: "open", word: "View" };                      // the number is already a link to its card
-    if (heroEl && heroEl.contains(t)) return heroEl.classList.contains("on-rock") && !t.closest(BUSY) ? { way: "hint", word: "Click to grow" } : null;
+    if (heroEl && heroEl.contains(t)) return heroEl.classList.contains("on-rock") && !t.closest(BUSY) ? { way: "open", word: "Grow" } : null;
     if (t.closest(BUSY)) return null;
     const card = t.closest(".stack > .case");
     if (card) {
@@ -1222,26 +1222,54 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
     return null;
   };
 
-  // Logos: the ring is a lens. Inside it each logo shows its own colours, outside it stays grey.
-  const imgs = slider ? [...slider.querySelectorAll(".logo-track img")] : [], R = 96;
+  // Logos: the circle grows into a black lens, and the logos under it show through in their own colours. The lens
+  // holds its own copies of the logos on screen, kept exactly over the real ones; their dark parts are turned white
+  // so that every logo reads on black. The row stands still while the pointer is over it, so the copies stay true.
+  const R = 76, lit = new Map();
+  const onBlack = (img) => {
+    const key = img.currentSrc || img.src;
+    if (lit.has(key)) return lit.get(key);
+    let url = key;
+    try {
+      const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+      // A logo that already has light parts (white lettering on a dark plate) reads on black as it is.
+      let inked = 0, light = 0;
+      for (let k = 0; k < p.length; k += 4) if (p[k + 3] > 128) { inked++; if (0.2126 * p[k] + 0.7152 * p[k + 1] + 0.0722 * p[k + 2] > 217) light++; }
+      if (light > inked * 0.04) { lit.set(key, key); return key; }
+      for (let k = 0; k < p.length; k += 4) {
+        if (!p[k + 3]) continue;
+        const l = (0.2126 * p[k] + 0.7152 * p[k + 1] + 0.0722 * p[k + 2]) / 255, t = Math.min(1, Math.max(0, (0.4 - l) / 0.14));
+        if (t) { p[k] += (255 - p[k]) * t; p[k + 1] += (255 - p[k + 1]) * t; p[k + 2] += (255 - p[k + 2]) * t; }
+      }
+      g.putImageData(d, 0, 0); url = c.toDataURL();
+    } catch (e) { /* keep the file as it is */ }
+    lit.set(key, url); return url;
+  };
+  let lensOn = false;
   const lens = (on) => {
-    if (!slider) return;
-    if (!on) { slider.classList.remove("lens"); return; }
-    slider.classList.add("lens");
-    for (const im of imgs) {
-      const r = im.getBoundingClientRect(), far = r.right < x - R || r.left > x + R;
-      if (far) { if (!im._far) { im._far = true; im.style.setProperty("--lx", "-999px"); } continue; }
-      im._far = false; im.style.setProperty("--lx", `${(x - r.left).toFixed(1)}px`); im.style.setProperty("--ly", `${(y - r.top).toFixed(1)}px`);
+    if (!slider || on === lensOn) return;
+    lensOn = on; slider.classList.toggle("lens", on);
+    pane.textContent = "";
+    if (!on) return;
+    for (const im of slider.querySelectorAll(".logo-track img.color")) {
+      const r = im.getBoundingClientRect();
+      if (!r.width || !im.naturalWidth || r.right < 0 || r.left > window.innerWidth) continue;
+      const copy = new Image(); copy.alt = ""; copy.src = onBlack(im);
+      copy.style.cssText = `left:${r.left.toFixed(1)}px;top:${r.top.toFixed(1)}px;width:${r.width.toFixed(1)}px;height:${r.height.toFixed(1)}px`;
+      pane.appendChild(copy);
     }
   };
 
-  const put = () => { queued = 0; tip.style.transform = `translate(${x}px, ${y}px)`; };
+  if (slider) slider.addEventListener("scroll", () => { if (lensOn) { lens(false); lens(true); put(); } }, { passive: true });   // reduced motion: the row scrolls by hand
+  const put = () => { queued = 0; tip.style.transform = `translate(${x}px, ${y}px)`; if (lensOn) pane.style.transform = `translate(${(R - x).toFixed(1)}px, ${(R - y).toFixed(1)}px)`; };
   const show = (z) => {
     zone = z;
     tip.classList.toggle("on", !!z);
-    document.body.classList.toggle("badge", !!z && z.way !== "lens" && z.way !== "hint");   // the badge stands in for the system cursor
-    if (z) { tip.dataset.way = z.way; if (z.word) (z.way === "hint" ? hint : word).textContent = z.word; }
-    lens(!!z && z.way === "lens");
+    document.body.classList.toggle("badge", !!z);   // the circle stands in for the system cursor
+    if (z) { tip.dataset.way = z.way; if (z.word) word.textContent = z.word; }
+    lens(!!z && z.way === "lens"); if (lensOn) put();
   };
   document.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
