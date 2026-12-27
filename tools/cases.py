@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""Case-study pages for the portfolio: one template, one content list, and the check that keeps blanks off the site.
+
+Run from the repository root:
+
+    python3 tools/cases.py          build the case pages, rewrite PLACEHOLDERS.md, then run the check
+    python3 tools/cases.py check    only run the check (it exits with 1 if it fails)
+
+How a page moves from draft to published
+- Anything still missing is written in the content below as  [[FILL: what is needed | example of the answer]].
+  A blank that starts with "(optional)" does not hold a page back.
+- A case with a required blank, or with "draft": True, is written to drafts/<slug>.html. Nothing on the site links
+  there, and the page says it is a draft.
+- A case with no required blank and "draft": False is written to work/<slug>.html. Blocks whose only content is an
+  optional blank are left out.
+- The check follows every link from the home page (index.html) and from the page that will replace it (next.html).
+  It fails if a page it can reach holds a blank or sits in drafts/.
+"""
+import html, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STAMP = "20261227b"                      # version stamp for styles.css; keep it in step with the pages
+HOME = "../next.html"                    # the page the case pages return to
+FILL = re.compile(r"\[\[FILL:\s*(.*?)\s*(?:\|\s*(.*?)\s*)?\]\]", re.S)
+
+def F(what, example, optional=False):
+    return "[[FILL: %s%s | %s]]" % ("(optional) " if optional else "", what, example)
+
+DECISION_SHAPE = "what you decided; why; how you validated it; what you rejected; what changed"
+
+CASES = [
+    {
+        "slug": "design-system", "draft": True,
+        "eyebrow": "Novo Platform · Lead Product Designer · 2026",
+        "title": "One UI kit for design and code took design cycles from a month to a week",
+        "tags": "Design system · Claude Code · Figma tokens",
+        "summary": "The AI-assisted design system I created at Novo, and the Claude skill that builds from it.",
+        "overview": [
+            ("Problem", F("the problem before the system", '"design and code drifted, each screen was rebuilt by hand in three places"')),
+            ("My role", "I created the system and set the design team's AI strategy."),
+            ("Team and timeline", F("team and timeline", '"me plus 2 front-end engineers, 10 weeks"')),
+            ("Platforms", "Web app, Claude Code and Figma."),
+            ("Outcome", "Design cycles went from a month to a week."),
+        ],
+        "cover": '<div class="cp-cover case-media bleed" style="--frame:#ffffff"><img src="../assets/componetizer.webp" alt="Componetizer plugin panel next to a Figma frame being audited against the design system" width="1200" height="957" /></div>',
+        "sections": [
+            ("Context", "One UI kit is the source of truth for designers and developers",
+             ["The system connects the web app, Claude Code and Figma tokens to a single UI kit, so design and code stay in sync."]),
+            ("Architecture", "How a token travels from Figma to the product",
+             [F("token architecture", '"primitive, semantic and component layers, N tokens"'),
+              F("scale numbers", '"N components, N platforms, N designers and N engineers using it"')]),
+            ("decisions", None, [
+                F("decision 1", DECISION_SHAPE), F("decision 2", DECISION_SHAPE), F("decision 3", DECISION_SHAPE)]),
+            ("AI in the workflow", "A Claude skill builds from the system and opens the pull request",
+             ["The Design System Componetizer is a custom Claude skill. It builds Claude artifacts and Figma frames from the connected system and ships GitHub pull requests.",
+              F("each AI tool, the task it did, and what you changed by hand", '"Claude Code: generated the component variants. I rewrote the spacing tokens by hand."')]),
+            ("Constraints and trade-offs", None,
+             [F("constraints and trade-offs", '"what compliance, engineering or time limited, and what you gave up"', optional=True)]),
+            ("results", "Design cycles went from a month to a week",
+             {"figures": [("1 mo → 1 wk", "design cycle")],
+              "notes": [F("how the month-to-week change was measured", '"average of N projects before and after"')]}),
+            ("What I learned", None, [F("a limitation or something that did not work", '"two or three sentences, including one thing you would change"')]),
+            ("Credits", None, [F("credits: who else worked on it and which part was yours", '"Built with A (front-end) and B (design ops). I owned the token model and the skill."', optional=True)]),
+            ("Proof", None,
+             [F("what can be shown publicly: diagrams, screens, a demo recording", '"a token diagram, two Figma screens and a 40-second recording of the skill"'),
+              F("public artefact link", '"Storybook, repo or video"', optional=True)]),
+        ],
+    },
+    {
+        "slug": "first-time-experience", "draft": True,
+        "eyebrow": "Novo Platform · Senior Product Designer · 2024",
+        "title": "A redesigned first 30 days lifted activation by 50%",
+        "tags": "Days 0 to 30 · Research · A/B testing · Web and mobile",
+        "summary": "The redesign of a new Novo customer's first 30 days on web and native mobile.",
+        "overview": [
+            ("Problem", F("the problem and the baseline", '"activation was X% and most drop-off happened at step Y"')),
+            ("My role", "I led the redesign."),
+            ("Team and timeline", F("team and timeline", '"1 PM, 4 engineers, 1 data analyst, me as the only designer, 6 months"')),
+            ("Platforms", "Web and native mobile."),
+            ("Outcome", "Activation rate up 50% in the first month."),
+        ],
+        "cover": '<div class="cp-cover case-media bleed" style="--frame:#ffffff"><video class="loop" poster="../assets/onboarding.webp" muted loop playsinline preload="none" controls width="800" height="500" aria-label="Novo login and welcome flow on phone and laptop"><source src="../assets/onboarding.webm" type="video/webm" /><source src="../assets/onboarding.mp4" type="video/mp4" /></video></div>',
+        "sections": [
+            ("Context", "Four moments make up the first 30 days",
+             ["The redesign covered signup, post-application, first login and onboarding.",
+              "I mapped the journey, validated it with user interviews and usability tests, and proved it with A/B tests.",
+              F("research scale", '"N interviews, N usability sessions"')]),
+            ("decisions", None, [
+                F("decision 1", DECISION_SHAPE), F("decision 2", DECISION_SHAPE), F("decision 3", DECISION_SHAPE)]),
+            ("Constraints and trade-offs", None,
+             [F("compliance or KYB constraints that shaped the flow", '"what could not move because of identity checks, and what you gave up"')]),
+            ("results", "Customers who saw the Launchpad did more on their first login",
+             {"figures": [("+50%", "activation rate in the first month")],
+              "table": {"caption": "Launchpad rollout test at first login, 20 May to 14 June 2024.",
+                        "head": ["Measure", "With Launchpad", "Control", "Lift"],
+                        "rows": [["$1,000 funding rate", "16%", "10%", "+58%"], ["Reserves attach rate", "33%", "21%", "+57%"],
+                                 ["Dashboard banner click rate", "49%", "34%", "+44%"], ["At least one integration connected", "22%", "16%", "+35%"],
+                                 ["$50 funding rate", "41%", "31%", "+33%"], ["Plaid connections", "59%", "53%", "+11%"]],
+                        "foot": "All six are statistically significant. Invoices attach rate moved from 8% to 11% and was not."},
+              "notes": [F("how activation is defined and how the +50% was measured", '"activation = first deposit within 30 days; cohort before and after, N accounts"'),
+                        F("a second metric", '"time to first deposit, support tickets"', optional=True)]}),
+            ("What I learned", None, [F("what you learned or would change, including a limitation", '"two or three sentences"', optional=True)]),
+            ("Credits", None, [F("credits: who else worked on it and which part was yours", '"PM, engineers and data partner by role. I owned research, flows and UI."', optional=True)]),
+            ("Proof", "It is live",
+             ['<a class="link" href="https://onboarding.novo.co/signup" target="_blank" rel="noopener">See the signup flow</a>',
+              F("before and after screens cleared for public use", '"signup before and after, first login before and after"')]),
+        ],
+    },
+    {
+        "slug": "logitech-g", "draft": True,
+        "eyebrow": "Logitech G · Senior UX/UI Designer · 2023",
+        "title": "Logitech G audio mixer: from zero to a live product in five months",
+        "tags": "0 to 1 · Interaction design · User testing",
+        "summary": "The 0 to 1 design of Logitech G's audio mixing platform.",
+        "overview": [
+            ("Problem", F("the problem", '"streamers juggled three apps to route game, chat and music audio"')),
+            ("My role", "Sole dedicated designer, through BairesDev."),
+            ("Team", "A Scrum team with developers and a product manager."),
+            ("Timeline", "February to July 2023."),
+            ("Platforms", F("platforms", '"Windows desktop app"', optional=True)),
+            ("Outcome", "A live product, patent pending."),
+        ],
+        "cover": '<div class="cp-cover case-media bleed" style="--frame:#1e1e1e"><img src="../assets/logitech.webp" alt="Audio mixing interface routing Spotify and game audio to outputs" width="1050" height="950" /></div>',
+        "sections": [
+            ("Context", "A new product, designed from zero",
+             ["I ran user interviews and designed the flows, wireframes and prototypes, then tested them for usability, all within five months."]),
+            ("decisions", None, [
+                F("decision 1", DECISION_SHAPE), F("decision 2", DECISION_SHAPE), F("decision 3", DECISION_SHAPE)]),
+            ("What testing changed", None, [F("what usability testing changed", '"testers missed the routing lines, so outputs moved to the right edge"')]),
+            ("results", "It shipped, and the beta was praised for ease of use",
+             {"figures": [("Live", "product, patent pending")],
+              "notes": ["The beta was praised by creators and gamers for its ease of use.",
+                        F("a usage or adoption figure you are allowed to share", '"N beta users in the first month"', optional=True)]}),
+            ("What I learned", None, [F("what you learned or would change, including a limitation", '"two or three sentences"', optional=True)]),
+            ("Proof", "An independent review",
+             ['<a class="link" href="https://www.youtube.com/watch?v=t7MX7a36OUE&t=279s" target="_blank" rel="noopener">Watch the review</a>']),
+        ],
+    },
+]
+
+# ---------------------------------------------------------------- rendering
+def blanks(text):
+    return [(m.group(1), m.group(2) or "") for m in FILL.finditer(text)]
+
+def is_optional(what):
+    return what.lower().startswith("(optional)")
+
+def only_optional_blank(text):
+    found = blanks(text)
+    return bool(found) and all(is_optional(w) for w, _ in found) and not FILL.sub("", text).strip()
+
+def para(text, draft):
+    """One paragraph. Blanks are shown as they are written, highlighted; links pass through."""
+    if text.lstrip().startswith("<a "):
+        return "<p>%s</p>" % text
+    if not draft and only_optional_blank(text):
+        return ""
+    out, last = "", 0
+    for m in FILL.finditer(text):
+        out += html.escape(text[last:m.start()], quote=False) + '<mark class="fill">%s</mark>' % html.escape(m.group(0), quote=False)
+        last = m.end()
+    return "<p>%s</p>" % (out + html.escape(text[last:], quote=False))
+
+def section(label, head, body, draft, n):
+    if label == "decisions":
+        cards = "".join('<li><span class="cp-label">Decision %d</span>%s</li>' % (i + 1, para(b, draft)) for i, b in enumerate(body))
+        return '<section class="cp-sec" aria-labelledby="s%d"><p class="cp-label">Key decisions</p><h2 id="s%d">Three decisions that shaped it</h2><ol class="cp-decisions">%s</ol></section>' % (n, n, cards)
+    if label == "results":
+        figs = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (html.escape(a), html.escape(b)) for a, b in body["figures"])
+        t, table = body.get("table"), ""
+        if t:
+            table = '<div class="cp-table-wrap"><table class="cp-table"><caption>%s</caption><thead><tr>%s</tr></thead><tbody>%s</tbody></table><p class="cp-note">%s</p></div>' % (
+                html.escape(t["caption"]), "".join("<th>%s</th>" % html.escape(h) for h in t["head"]),
+                "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % html.escape(c) for c in r) for r in t["rows"]), html.escape(t["foot"]))
+        notes = "".join(para(x, draft) for x in body.get("notes", []))
+        return '<section class="cp-sec" aria-labelledby="s%d"><p class="cp-label">Results</p><h2 id="s%d">%s</h2><dl class="cp-results">%s</dl>%s%s</section>' % (n, n, html.escape(head), figs, table, notes)
+    inner = "".join(para(x, draft) for x in body)
+    if not inner:
+        return ""
+    title = '<h2 id="s%d">%s</h2>' % (n, html.escape(head)) if head else '<h2 id="s%d" class="plain">%s</h2>' % (n, html.escape(label))
+    lab = '<p class="cp-label">%s</p>' % html.escape(label) if head else ""
+    return '<section class="cp-sec" aria-labelledby="s%d">%s%s%s</section>' % (n, lab, title, inner)
+
+def page(c, draft, total, required, nxt):
+    over = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (html.escape(k), para(v, draft)[3:-4]) for k, v in c["overview"] if draft or not only_optional_blank(v))
+    secs = "".join(section(l, h, b, draft, i) for i, (l, h, b) in enumerate(c["sections"]))
+    bar = '<p class="draft-bar" role="note"><b>Draft.</b> Nothing on the site links to this page. %d blank%s left, %d required. Each one is highlighted below.</p>' % (total, "" if total == 1 else "s", required) if draft else ""
+    desc = html.escape(c["summary"], quote=True)
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>{html.escape(c["title"])} · Mayck Cuellar</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="{desc}" />
+  <meta name="theme-color" content="#f5ebe3" />
+  <meta name="author" content="Mayck Cuellar" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322304d'/%3E%3Cpath d='M10 43L21 21L32 43ZM32 43L43 21L54 43Z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+  <!-- Written by tools/cases.py. Change the content there, not here. -->
+  <link rel="stylesheet" href="../styles.css?v={STAMP}" />
+</head>
+<body class="case-page{' draft' if draft else ''}">
+  <a class="skip" href="#case">Skip to the case study</a>
+  <header class="top">
+    <div class="island">
+      <a class="mark" href="{HOME}" aria-label="Mayck Cuellar, home"><svg class="logo" viewBox="0 0 44 20" aria-hidden="true" focusable="false"><path d="M0 20L11 0L22 20ZM22 20L33 0L44 20Z"/></svg></a>
+      <nav aria-label="Primary">
+        <a href="{HOME}#work" aria-current="true">Work</a>
+        <a href="{HOME}#experience">Experience</a>
+        <a href="{HOME}#art">Art</a>
+        <a href="{HOME}#ask">Ask</a>
+      </nav>
+    </div>
+    <a class="pill hi" href="https://www.linkedin.com/in/mayck69/" target="_blank" rel="noopener">Say hi</a>
+  </header>
+
+  <main id="case">
+    {bar}
+    <a class="link back" href="{HOME}#work">All selected work</a>
+    <header class="cp-head">
+      <p class="eyebrow">{html.escape(c["eyebrow"])}</p>
+      <h1 class="cp-title">{html.escape(c["title"])}</h1>
+      <p class="meta"><span class="tags">{html.escape(c["tags"])}</span></p>
+    </header>
+    <dl class="cp-over">{over}</dl>
+    {c["cover"]}
+    {secs}
+    <nav class="cp-next" aria-label="More work">
+      <a class="link back" href="{HOME}#work">All selected work</a>
+      <a class="cp-next-link" href="{nxt["slug"]}.html"><span>Next</span><b>{html.escape(nxt["short"])}</b></a>
+    </nav>
+  </main>
+  <footer class="cp-foot"><p class="fine">© 2026 Designed and built by Mayck Cuellar.</p></footer>
+</body>
+</html>
+'''
+
+def text_of(c):
+    parts = [v for _, v in c["overview"]]
+    for _, _, b in c["sections"]:
+        parts += b if isinstance(b, list) else b.get("notes", [])
+    return "\n".join(parts)
+
+SHORT = {"design-system": "AI-assisted design system", "first-time-experience": "First-time experience", "logitech-g": "Logitech G audio mixer"}
+
+def cap(s):
+    return s[:1].upper() + s[1:]
+
+def build():
+    lines = ["# Placeholders", "",
+             "Everything still missing from the case pages, by page. Written by `tools/cases.py`; do not edit by hand.",
+             "Send the answers in any form. A page is published once all its required items are filled.", ""]
+    for d in ("drafts", "work"):
+        os.makedirs(os.path.join(ROOT, d), exist_ok=True)
+        for f in os.listdir(os.path.join(ROOT, d)):
+            if f.endswith(".html"): os.remove(os.path.join(ROOT, d, f))
+    state = {}
+    for c in CASES:
+        found = blanks(text_of(c)); req = [b for b in found if not is_optional(b[0])]
+        state[c["slug"]] = c["draft"] or bool(req)
+    for i, c in enumerate(CASES):
+        found = blanks(text_of(c)); req = [b for b in found if not is_optional(b[0])]
+        draft = state[c["slug"]]
+        same = [x for x in CASES if state[x["slug"]] == draft and x is not c] or [c]
+        nxt = same[(same.index(CASES[(i + 1) % len(CASES)]) if CASES[(i + 1) % len(CASES)] in same else 0)]
+        out = os.path.join(ROOT, "drafts" if draft else "work", c["slug"] + ".html")
+        open(out, "w").write(page(c, draft, len(found), len(req), {"slug": nxt["slug"], "short": SHORT[nxt["slug"]]}))
+        where = ("drafts/%s.html (draft, not linked)" if draft else "work/%s.html (published)") % c["slug"]
+        lines += ["## %s" % SHORT[c["slug"]], "", "Page: `%s`. %d required, %d optional." % (where, len(req), len(found) - len(req)), ""]
+        for kind, items in (("Required", req), ("Optional", [b for b in found if is_optional(b[0])])):
+            if items:
+                lines += ["**%s**" % kind, ""] + ["- %s. Shape of the answer: %s" % (cap(w.replace("(optional) ", "").strip()), e) for w, e in items] + [""]
+        print("%-24s %s  blanks: %d (%d required)" % (c["slug"], "draft    " if draft else "published", len(found), len(req)))
+    open(os.path.join(ROOT, "PLACEHOLDERS.md"), "w").write("\n".join(lines).rstrip() + "\n")
+
+# ---------------------------------------------------------------- the check
+LINK = re.compile(r'(?:href|src)="([^"#?]+\.html)(?:[#?][^"]*)?"')
+
+def check():
+    seen, queue, bad = set(), ["index.html", "next.html"], []
+    while queue:
+        rel = os.path.normpath(queue.pop())
+        if rel in seen or rel.startswith(".."): continue
+        seen.add(rel)
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            bad.append("%s is linked but does not exist" % rel); continue
+        text = open(path, encoding="utf-8").read()
+        if rel.split(os.sep)[0] == "drafts": bad.append("%s is a draft and the site links to it" % rel)
+        if "[[FILL:" in text: bad.append("%s holds %d blank(s)" % (rel, text.count("[[FILL:")))
+        for m in LINK.finditer(text):
+            if not re.match(r"[a-z]+:", m.group(1)): queue.append(os.path.join(os.path.dirname(rel), m.group(1)))
+    for extra in ("llms.txt", "sitemap.xml"):
+        p = os.path.join(ROOT, extra)
+        if os.path.exists(p) and ("[[FILL:" in open(p).read() or "drafts/" in open(p).read()): bad.append("%s mentions a blank or a draft" % extra)
+    print("check: %d page(s) reachable from the home page: %s" % (len(seen), ", ".join(sorted(seen))))
+    for b in bad: print("  FAIL", b)
+    print("check:", "failed" if bad else "passed, no blank or draft is reachable")
+    return not bad
+
+if __name__ == "__main__":
+    if sys.argv[1:2] != ["check"]: build()
+    sys.exit(0 if check() else 1)
