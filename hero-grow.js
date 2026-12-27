@@ -566,7 +566,7 @@ async function init() {
   const aim = (px, py) => { const r = canvas.getBoundingClientRect(); ndc.set(((px - r.left) / r.width) * 2 - 1, -((py - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); };
   const point = (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.moved = ptr.in = true; const r = panel.getBoundingClientRect(); rot.t = BASE_Y + ((e.clientX - r.left) / r.width - 0.5) * SWING; pointGround(e, true); start(); };
   panel.addEventListener("pointermove", point); panel.addEventListener("pointerdown", point);
-  panel.addEventListener("pointerleave", (e) => { ptr.over = ptr.in = false; pointGround(e, false); });
+  panel.addEventListener("pointerleave", (e) => { ptr.over = ptr.in = false; panel.classList.remove("on-rock"); pointGround(e, false); });
   panel.addEventListener("pointerup", (e) => { if (e.pointerType === "touch") panel.classList.remove("lit"); });
   panel.addEventListener("click", (e) => {
     if (e.target.closest("a, button, .hero-cue")) return;
@@ -586,7 +586,7 @@ async function init() {
       renderer.shadowMap.needsUpdate = true; dirty = true; if (ptr.over && clock - lastHit > 0.06) ptr.moved = true;   // keep growing as the stone turns under the pointer
     }
     if (ptr.moved && ptr.in) {
-      ptr.moved = false; lastHit = clock; aim(ptr.x, ptr.y); const h = morph > 0.02 ? null : ray.intersectObjects(proxies)[0]; ptr.over = !!h;
+      ptr.moved = false; lastHit = clock; aim(ptr.x, ptr.y); const h = morph > 0.02 ? null : ray.intersectObjects(proxies)[0]; ptr.over = !!h; if (panel.classList.contains("on-rock") !== ptr.over) panel.classList.toggle("on-rock", ptr.over);
       if (h) grow(group.worldToLocal(h.point.clone()), REACH);
     }
     advance(dt);

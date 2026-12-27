@@ -1175,3 +1175,91 @@ if (spot && typeof spot.showModal === "function") {
   }
 }
 
+// The preview page: with a mouse, a round badge follows the pointer wherever a press does something, and says what
+// it will do, the way the art wheel's does. It only ever adds a shortcut: scrolling, links and the keyboard work as before.
+if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const tip = document.createElement("div");
+  tip.className = "wheel-cursor page-cursor"; tip.setAttribute("aria-hidden", "true");
+  // an arrow, a word in the circle, a small label beside the pointer, and a ring for the logos
+  tip.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span><b></b><i></i>';
+  document.body.appendChild(tip);
+  const word = tip.querySelector("span"), hint = tip.querySelector("b");
+  const heroEl = document.querySelector(".hero.grow"), slider = document.querySelector(".logo-slider");
+  const cardList = stack ? [...stack.children] : [];
+  const BUSY = "a, button, input, textarea, select, summary, label, video[controls], [role=button]";
+  let x = 0, y = 0, queued = 0, seen = false, zone = null, idle = 0;
+
+  // The next card's own place in the page, worked out from the cards' heights because a stuck card reports where it is held.
+  const toNext = (card) => {
+    const i = cardList.indexOf(card), next = cardList[i + 1];
+    if (!next) { const after = stack.nextElementSibling; if (after) go(after.getBoundingClientRect().top + window.scrollY - 104); return; }
+    const gap = parseFloat(getComputedStyle(stack).rowGap) || 0;
+    let top = stack.getBoundingClientRect().top + window.scrollY;
+    for (let j = 0; j <= i; j++) top += cardList[j].offsetHeight + gap;
+    go(top - (84 + (i + 1) * 14) + 2);
+  };
+  const open = (a) => () => window.open(a.href, "_blank", "noopener");
+  const verb = (a) => /youtube\.com|youtu\.be/.test(a.href) ? "Watch" : "Visit";
+
+  const zoneAt = (t) => {
+    if (!t || !t.closest || t.closest(".top, dialog, .wheel, .skip")) return null;
+    if (t.closest(".figures dl > div")) return { way: "open", word: "View" };                      // the number is already a link to its card
+    if (heroEl && heroEl.contains(t)) return heroEl.classList.contains("on-rock") && !t.closest(BUSY) ? { way: "hint", word: "Click to grow" } : null;
+    if (t.closest(BUSY)) return null;
+    const card = t.closest(".stack > .case");
+    if (card) {
+      const a = t.closest(".case-media") && card.querySelector("a.link[href^='http']");
+      return a ? { way: "open", word: verb(a), act: open(a) } : { way: "down", act: () => toNext(card) };
+    }
+    const tile = t.closest(".tile");
+    if (tile) { const a = t.closest(".tile-media") && tile.querySelector("a.link[href^='http']"); return a ? { way: "open", word: verb(a), act: open(a) } : null; }
+    if (slider && slider.contains(t)) return slider.classList.contains("colors") ? { way: "lens" } : null;
+    if (qrow && qrow.contains(t)) {
+      const r = qrow.getBoundingClientRect(), right = x > r.left + r.width / 2;
+      const btn = quotes.querySelector(right ? ".quotes-next" : ".quotes-prev");
+      return btn && !btn.hidden ? { way: right ? "next" : "prev", act: () => btn.click() } : null;
+    }
+    return null;
+  };
+
+  // Logos: the ring is a lens. Inside it each logo shows its own colours, outside it stays grey.
+  const imgs = slider ? [...slider.querySelectorAll(".logo-track img")] : [], R = 96;
+  const lens = (on) => {
+    if (!slider) return;
+    if (!on) { slider.classList.remove("lens"); return; }
+    slider.classList.add("lens");
+    for (const im of imgs) {
+      const r = im.getBoundingClientRect(), far = r.right < x - R || r.left > x + R;
+      if (far) { if (!im._far) { im._far = true; im.style.setProperty("--lx", "-999px"); } continue; }
+      im._far = false; im.style.setProperty("--lx", `${(x - r.left).toFixed(1)}px`); im.style.setProperty("--ly", `${(y - r.top).toFixed(1)}px`);
+    }
+  };
+
+  const put = () => { queued = 0; tip.style.transform = `translate(${x}px, ${y}px)`; };
+  const show = (z) => {
+    zone = z;
+    tip.classList.toggle("on", !!z);
+    document.body.classList.toggle("badge", !!z && z.way !== "lens" && z.way !== "hint");   // the badge stands in for the system cursor
+    if (z) { tip.dataset.way = z.way; if (z.word) (z.way === "hint" ? hint : word).textContent = z.word; }
+    lens(!!z && z.way === "lens");
+  };
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    seen = true; x = e.clientX; y = e.clientY;
+    show(zoneAt(e.target));
+    if (!queued) queued = requestAnimationFrame(put);
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { seen = false; show(null); });
+  // The page moved under a still pointer: put the badge away, and look again once the scrolling stops.
+  window.addEventListener("scroll", () => {
+    if (zone) show(null);
+    clearTimeout(idle); idle = setTimeout(() => { if (seen) show(zoneAt(document.elementFromPoint(x, y))); }, 160);
+  }, { passive: true });
+  if (heroEl) new MutationObserver(() => { if (seen) { const t = document.elementFromPoint(x, y); if (t && heroEl.contains(t)) show(zoneAt(t)); } }).observe(heroEl, { attributes: true, attributeFilter: ["class"] });
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || String(window.getSelection()).length) return;
+    x = e.clientX; y = e.clientY;
+    const z = zoneAt(e.target);
+    if (z && z.act) z.act();
+  });
+}

@@ -760,6 +760,18 @@ main > .art { margin-top: clamp(64px, 9vw, 128px); }
 .wheel-cursor span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--bg); font: 600 14px/1 var(--text); letter-spacing: 0; box-shadow: 0 0 0 1.5px rgba(255, 250, 245, .6), 0 10px 26px -10px rgba(31, 28, 28, .6); opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .3s cubic-bezier(.2, .7, .2, 1); }
 .wheel-cursor[data-way="open"].on svg { opacity: 0; transform: scale(.6); }
 .wheel-cursor[data-way="open"].on span { opacity: 1; transform: scale(1); }
+/* The same badge on the rest of the preview page (app.js): arrows, a word, a small label by the pointer, a ring for the logos. */
+body.badge, body.badge * { cursor: none !important; }
+.page-cursor[data-way="down"].on svg { transform: scale(1) rotate(90deg); }
+.page-cursor[data-way="lens"] svg, .page-cursor[data-way="hint"] svg, .page-cursor[data-way="lens"] span, .page-cursor[data-way="hint"] span { opacity: 0; }
+.page-cursor b { position: absolute; left: 46px; top: 46px; padding: 8px 12px; border-radius: 999px; background: var(--ink); color: var(--bg); font: 600 13px/1 var(--text); white-space: nowrap; box-shadow: 0 0 0 1.5px rgba(255, 250, 245, .6), 0 10px 26px -10px rgba(31, 28, 28, .6); opacity: 0; transform: scale(.7); transform-origin: 0 0; transition: opacity .18s ease, transform .3s cubic-bezier(.2, .7, .2, 1); }
+.page-cursor[data-way="hint"].on b { opacity: 1; transform: none; }
+.page-cursor i { position: absolute; left: 50%; top: 50%; width: 192px; height: 192px; margin: -96px 0 0 -96px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(31, 28, 28, .38); opacity: 0; transform: scale(.7); transition: opacity .18s ease, transform .3s cubic-bezier(.2, .7, .2, 1); }
+.page-cursor[data-way="lens"].on i { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .logo-slider.colors.lens .logo-track li img.color, .logo-slider.colors.lens .logo-track li:hover img.color { opacity: 1; transition: none; -webkit-mask-image: radial-gradient(circle 96px at var(--lx, -999px) var(--ly, -999px), #000 95px, transparent 96px); mask-image: radial-gradient(circle 96px at var(--lx, -999px) var(--ly, -999px), #000 95px, transparent 96px); }
+  .logo-slider.colors.lens .logo-track li img.mono, .logo-slider.colors.lens .logo-track li:hover img.mono { opacity: .58; transition: none; -webkit-mask-image: radial-gradient(circle 96px at var(--lx, -999px) var(--ly, -999px), transparent 95px, #000 96px); mask-image: radial-gradient(circle 96px at var(--lx, -999px) var(--ly, -999px), transparent 95px, #000 96px); }
+}
 .wheel.live .stamps { display: block; position: absolute; left: 50%; top: calc(var(--s) * .06); width: 0; height: 0; margin: 0; }
 .wheel.live .stamp { position: absolute; left: calc(var(--s) * -.5); top: 0; width: var(--s); transform-origin: 50% calc(var(--s) * .62 + var(--R)); transition: opacity .3s ease; will-change: transform; }
 .wheel.live .stamp img { -webkit-user-drag: none; pointer-events: none; }
