@@ -13,3 +13,4 @@ Women's Work file is removed; every other logo is simply filled with the one col
 
 color/ holds the same renders in their own colours, cropped to exactly the same pixel size as their mono twins. The page
 stacks the two and cross-fades to colour on hover, so the two files of a logo must always be regenerated together.
+The colour files are fetched only on devices with a pointer that can hover, when the row comes near the screen.

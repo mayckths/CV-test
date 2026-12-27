@@ -513,4 +513,12 @@ function init() {
   });
 }
 
-if (canvas) init();
+// The footer's pyramids are built only when the footer comes within a screen of the view, so they cost nothing
+// while the page opens.
+if (canvas) {
+  const foot = document.querySelector(".foot.panel");
+  if (foot && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { io.disconnect(); init(); } }, { rootMargin: "100% 0px" });
+    io.observe(foot);
+  } else init();
+}

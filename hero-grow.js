@@ -162,7 +162,13 @@ async function init() {
 
   // --- the stone, painted once: colour and height for the relief. Each face of a pyramid gets its own quarter.
   const TS = low ? 768 : 1280, base = new THREE.Color(STONE), paint = base.clone().convertLinearToSRGB();
+  // Painting them takes seconds on a phone, so the page first asks for the same two sheets saved as pictures
+  // (assets/stone-<size>-c.webp and -h.webp). If they are missing it paints them here, as before. To save them again
+  // after changing the stone, open a page with ?bake=1&q=low and ?bake=1&q=high: window.__bake then holds both canvases.
+  const bake = new URLSearchParams(location.search).has("bake");
+  const saved = async (kind) => { const im = new Image(); im.src = new URL(`assets/stone-${TS}-${kind}.webp`, import.meta.url).href; await im.decode(); const t = new THREE.Texture(im); t.needsUpdate = true; return t; };
   async function sheets() {
+    if (!bake) try { const [m, h] = await Promise.all([saved("c"), saved("h")]); m.colorSpace = THREE.SRGBColorSpace; m.anisotropy = h.anisotropy = 8; loaded(0.6); return [m, h]; } catch (e) { /* no saved sheets: paint them */ }
     const cc = document.createElement("canvas"), hc = document.createElement("canvas"); cc.width = cc.height = hc.width = hc.height = TS;
     const cx = cc.getContext("2d"), hx = hc.getContext("2d"), ci = cx.createImageData(TS, TS), hi = hx.createImageData(TS, TS);
     let t0 = performance.now();
@@ -177,7 +183,7 @@ async function init() {
       const hgt = 0.6 + (grain - 0.48) * 0.8 + (fineG - 0.48) * 0.7 + (patch - 0.48) * 0.3 + (salt - 0.5) * 0.16 - crack * 0.5 - pit * 0.6;
       hi.data[o] = hi.data[o + 1] = hi.data[o + 2] = Math.max(0, Math.min(255, hgt * 255)); hi.data[o + 3] = 255;
     } }
-    cx.putImageData(ci, 0, 0); hx.putImageData(hi, 0, 0);
+    cx.putImageData(ci, 0, 0); hx.putImageData(hi, 0, 0); if (bake) window.__bake = { c: cc, h: hc };
     const m = new THREE.CanvasTexture(cc), h = new THREE.CanvasTexture(hc); m.colorSpace = THREE.SRGBColorSpace; m.anisotropy = h.anisotropy = 8; return [m, h];
   }
   const [colourMap, heightMap] = await sheets();
@@ -186,9 +192,11 @@ async function init() {
   const BASE_Y = 0.36, SWING = 0.6;                                              // resting turn, and how far the pointer turns them
   const group = new THREE.Group(); group.rotation.set(0.13, BASE_Y, 0); scene.add(group);
   const HGT = 2.35, RS = low ? 120 : 232, HS = low ? 68 : 132;
-  function pyramid(cx, sd, turn) {
+  async function pyramid(cx, sd, turn) {
     const g = new THREE.ConeGeometry(1, HGT, RS, HS, false, Math.PI), p = g.attributes.position, n = p.count, uv = g.attributes.uv, col = new Float32Array(n * 3), shade0 = new Float32Array(n), gv = new Float32Array(n), ge = new Float32Array(n);
+    let t0 = performance.now();
     for (let i = 0; i < n; i++) {
+      if (!(i & 255) && performance.now() - t0 > 12) { await breathe(); t0 = performance.now(); }
       let x = p.getX(i), y = p.getY(i), z = p.getZ(i), shade = 1; const r = Math.hypot(x, z);
       if (r < 1e-5 && y < 0) { y -= 0.3; shade = 0.6; uv.setXY(i, 0.25, 0.25); }
       else {
@@ -203,13 +211,13 @@ async function init() {
       p.setXYZ(i, x + cx, y, z); col.set([shade, shade, shade], i * 3); shade0[i] = shade;
       gv[i] = 0.75 + 0.5 * vn(x * 14, y * 14, z * 14); ge[i] = 0.78 + 0.44 * vn(x * 7 + 3, y * 7, z * 7);
     }
-    g.computeVertexNormals(); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    await breathe(); g.computeVertexNormals(); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: colourMap, bumpMap: heightMap, bumpScale: 4.2, roughness: 1, metalness: 0 }));
     m.castShadow = m.receiveShadow = true; group.add(m);
     // per vertex: moss (m), earth left behind (e), state (0 bare, 1 greening, 2 green, 3 fading) and when it was last touched
     return { mesh: m, n, shade0, gv, ge, m: new Float32Array(n), e: new Float32Array(n), vs: new Uint8Array(n), vt: new Float32Array(n), busy: false };
   }
-  loaded(0.62); const rocks = [pyramid(-0.975, 3.1, 0)]; loaded(0.68); await breathe(); rocks.push(pyramid(0.975, 9.7, 2)); loaded(0.74); await breathe();   // the bases overlap a hair, so no gap shows between them
+  loaded(0.62); const rocks = [await pyramid(-0.975, 3.1, 0)]; loaded(0.68); await breathe(); rocks.push(await pyramid(0.975, 9.7, 2)); loaded(0.74); await breathe();   // the bases overlap a hair, so no gap shows between them
   // Plain pyramids for finding where the pointer is on the stone (the real ones have tens of thousands of faces).
   const proxies = [-0.975, 0.975].map((cx) => { const g = new THREE.ConeGeometry(Math.SQRT2, HGT, 4, 1, false, Math.PI / 4); g.translate(cx, 0, 0); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ visible: false })); group.add(m); return m; });
 
@@ -237,8 +245,9 @@ async function init() {
   group.rotation.y = BASE_Y; group.updateMatrixWorld(true);
   const P = new THREE.Vector3(), N = new THREE.Vector3(), V = new THREE.Vector3(), WN = new THREE.Vector3(), WP = new THREE.Vector3(), cand = [];
   for (const r of rocks) {
-    const sampler = new MeshSurfaceSampler(r.mesh).build();
+    await breathe(); const sampler = new MeshSurfaceSampler(r.mesh).build(); await breathe(); let t0 = performance.now();
     for (let i = 0, n = low ? 10000 : 28000; i < n; i++) {
+      if (!(i & 255) && performance.now() - t0 > 12) { await breathe(); t0 = performance.now(); }
       sampler.sample(P, N); if (N.y < -0.35) continue;
       if (!views.some((v) => WN.copy(N).applyMatrix3(v.n).normalize().dot(V.copy(camera.position).sub(WP.copy(P).applyMatrix4(v.m)).normalize()) > -0.02)) continue;
       cand.push({ p: P.clone(), n: N.clone() });
@@ -325,8 +334,9 @@ async function init() {
   const camL = group.worldToLocal(camera.position.clone()), fScale = Math.min(3, 30000 / Math.max(1, C));
   const L = { t0: [], t1: [], stalk: [], head: [], eye: [], bl: [], wild: [] };
   const faceCam = (tip, tan, k) => tan.clone().multiplyScalar(1 - k).add(camL.clone().sub(tip).normalize().multiplyScalar(k)).normalize();
-  cand.forEach((c, i) => {
-    const sc = (low ? 0.075 : 0.06) + 0.075 * rnd(), wx = 0.85 + 0.4 * rnd();
+  for (let i = 0, t0 = performance.now(); i < cand.length; i++) {
+    if (!(i & 127) && performance.now() - t0 > 12) { await breathe(); t0 = performance.now(); }
+    const c = cand[i], sc = (low ? 0.075 : 0.06) + 0.075 * rnd(), wx = 0.85 + 0.4 * rnd();
     (rnd() < 0.5 ? L.t0 : L.t1).push({ id: i, p: c.p.clone().addScaledVector(c.n, -0.004), q: orient(dirOf(c.n, 0.8, 0.45), rnd() * 6.283), s: [sc * wx, sc, sc * wx], c: rnd() < 0.05 ? STRAW : pick(GRASS) });
     const cl = fbm(c.p.x * 1.6 + 4, c.p.y * 1.6, c.p.z * 1.6), clump = 0.15 + 2.2 * Math.max(0, Math.min(1, (cl - 0.4) / 0.22)), u = rnd() / (clump * fScale);
     if (u < 0.016) {                                                              // a daisy on a stalk with a leaf
@@ -345,11 +355,11 @@ async function init() {
       const s = 0.012 + 0.012 * rnd(), p = c.p.clone().addScaledVector(c.n, 0.03 + 0.03 * rnd());
       L.wild.push({ id: i, p, q: orient(faceCam(p, c.n.clone(), 0.45), rnd() * 6.283), s: [s, s, s], c: pick(WILD), w: 0.3, keep: rnd() < 0.2 });
     }
-  });
+  }
   loaded(0.9); await breathe();
   const grassMat = () => mat({ roughness: 0.8 });
-  const meadow = [pool(tuft(low ? 4 : 5), grassMat(), L.t0, 0.35), pool(tuft(low ? 3 : 4), grassMat(), L.t1, 0.35), pool(stem(0.02, 1), mat({ roughness: 0.75 }), L.stalk, 0.2),
-    pool(daisyGeo, mat({ roughness: 0.55 }), L.head, 0.1), pool(eye(0.24, 0.12, 0), mat({ roughness: 0.8, side: THREE.FrontSide }), L.eye, 0.15), pool(blossomGeo(), mat({ roughness: 0.55 }), L.bl, 0.2), pool(blossomGeo(), mat({ roughness: 0.55 }), L.wild, 0.25)];
+  const meadow = [];                                                            // one pool at a time, with a pause between, so the page never freezes
+  for (const make of [() => pool(tuft(low ? 4 : 5), grassMat(), L.t0, 0.35), () => pool(tuft(low ? 3 : 4), grassMat(), L.t1, 0.35), () => pool(stem(0.02, 1), mat({ roughness: 0.75 }), L.stalk, 0.2), () => pool(daisyGeo, mat({ roughness: 0.55 }), L.head, 0.1), () => pool(eye(0.24, 0.12, 0), mat({ roughness: 0.8, side: THREE.FrontSide }), L.eye, 0.15), () => pool(blossomGeo(), mat({ roughness: 0.55 }), L.bl, 0.2), () => pool(blossomGeo(), mat({ roughness: 0.55 }), L.wild, 0.25)]) { meadow.push(make()); await breathe(); }
 
   // --- a click plants a fly agaric where it lands: a tall white stem with a ragged skirt and a bulbous base, a broad
   //     glossy dome dotted with white warts, and white gills underneath. The cap's colour changes from one to the next
@@ -598,7 +608,8 @@ async function init() {
   if ("IntersectionObserver" in window) new IntersectionObserver((en) => { seen = en[en.length - 1].isIntersecting; if (seen) { dirty = true; start(); } else stop(); }).observe(panel);
   let rt = 0; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { panel.style.setProperty("--navw", document.querySelector(".top").offsetWidth + "px"); fit(); start(); }, 120); });
 
-  renderer.render(scene, camera); loaded(1); panel.classList.add("live"); start();
+  await breathe(); try { await renderer.compileAsync(scene, camera); } catch (e) { /* older browsers compile on the first frame */ }
+  await breathe(); renderer.render(scene, camera); loaded(1); panel.classList.add("live"); start();
   window.__grow = { bg: applyBg, morph: setMorph, centre: (v) => { centreT = v; kick(); }, get points() { return C; }, get active() { return actN; }, get drawn() { return meadow.reduce((a, p) => a + p.n, 0); }, get flowers() { return planted; }, get turn() { return group.rotation.y; }, get frames() { return glFrames; }, low };
 }
 init().catch((e) => { console.error("hero-grow:", e); const p = document.querySelector(".hero.grow"); if (p && !p.classList.contains("live")) p.classList.add("no3d"); });

@@ -5,7 +5,7 @@
 ## Impact in numbers
 - One UI kit that keeps the web app, Claude Code and Figma tokens connected: an AI-assisted design system he created.
 - +242% lift on unique users after a referrals dashboard redesign.
-- 4+ design systems migrated to Figma for Google sumUX: Assistant, Nest, TV and Watch OS.
+- 4+ design systems migrated to Figma for Google sumUX: Assistant, Nest, TV and Wear OS.
 - Design cycle time cut from 1 month to 1 week with the AI workflow he set up.
 
 ## Selected work

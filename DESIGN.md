@@ -237,6 +237,21 @@ Pills for buttons, chips and the floating header; 28px panels; 18px media.
 ### Don't:
 - **Don't** let particles or gradients run behind body text.
 - **Don't** use the accent red for small text on cream; use the darker accent-text.
+- Step 1 of the portfolio brief (27 Dec 2026). A second agent scored the live page against a hiring-manager rubric and wrote a brief (pass mark: no knockouts, every pillar at 3 of 4, 85 of 100). Mayck adopted it and settled the points where it reversed his own earlier choices. What changed on the preview (next.html):
+  - Hero: the brief's line, as Mayck chose: "Lead Product Designer at Novo. AI-assisted design systems, AI product design and fintech, across web and mobile." with "Based in Bogotá, working remotely with US teams." under it. The dot no longer pulses.
+  - Numbers: results only, each a link to the card that explains it: +50% activation, 1 mo → 1 wk, 200+ components, 4+ design systems. "1 UI kit" came out (a count, not a result) and +242% came out at Mayck's request until the referrals work is shown.
+  - Selected work, in the brief's order: AI-assisted design system (with the Componetizer folded in), First-time experience, Logitech G audio mixer, Google sumUX design system migration, and the Novo AI assistant as an "In progress" card. Each card's first line gives company, role and year where known. Copy is in the first person. The sumUX card has no picture cleared for the public (Mayck: most of it is confidential, card only), so its media is a type panel in the night blues. The first-time experience card also carries three lifts from the Launchpad rollout test Mayck supplied (20 May to 14 June 2024, against control): only the lifts are shown, never the raw rates.
+  - The assistant is always worded "Designing the next version of Novo's in-app AI assistant (in progress)". Never shipped, never a usage number.
+  - "Also shipped": With Google Built-in, AccuWeather, Wear OS, Google TV (visual and 3D web work no longer leads).
+  - Order after the work: teams, experience, testimonials, education and certifications, art laboratory, ask, footer. Experience splits the Novo and Huge roles and has a "Leading" column (AI strategy, research that shaped priorities, managing 3 designers at Huge; Mayck asked for managing only, not mentoring).
+  - "Read the case study" links are gone until each case page is complete; the stub pages under work/ stay unlinked.
+  - Scripted answers for this layout are their own list (ANSWERS_FOLIO in app.js), with new ones for location and leadership.
+  - Social preview image: assets/og-work.jpg, made from product work.
+- Speed and access (same date). Measured with Lighthouse on a simulated phone: performance 83 to 84, accessibility 100, best practices 100; before these changes performance was 56 and accessibility 93.
+  - The stone's two texture sheets are saved pictures now (assets/stone-768-*.webp for phones, stone-1280-*.webp otherwise). Painting them in code took about 20 s on a slow phone; hero-grow.js still paints them if the files are missing, and ?bake=1 exposes the canvases to save them again. The pyramids look the same.
+  - The rest of the hero's build is cut into short slices, shaders compile off the main thread where the browser allows, the footer's particle scene is built only when the footer comes within a screen, and on the preview the 3D code is fetched after the first paint.
+  - Colour logos are fetched only where a pointer can hover, when the row comes near.
+  - The art stamps are no longer list items with a button role, their names come from their visible text, stamp text is darker, and unread words in a quote are at half strength instead of a fifth (WCAG AA). These last two are scoped to the preview.
 - **Don't** add ruler frames or tick marks.
 
 ## The portfolio layout (preview, 18 Dec 2026)

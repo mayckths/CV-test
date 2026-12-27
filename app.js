@@ -1,5 +1,6 @@
-// Scripted "ask" panel. Every answer is hand-written: edit ANSWERS to change the content.
-const ANSWERS = [
+// Scripted "ask" panel. Every answer is hand-written: edit the lists to change the content.
+// ANSWERS_HOME belongs to the current home page; ANSWERS_FOLIO to the portfolio layout (body.folio), which replaces it.
+const ANSWERS_HOME = [
   {
     id: "short",
     q: "Give me the 30-second version",
@@ -80,6 +81,107 @@ const ANSWERS = [
       <small>Tim Burton · VP of Marketing @ Bizagi</small>`,
   },
 ];
+
+const ANSWERS_FOLIO = [
+  {
+    id: "short",
+    q: "Give me the 30-second version",
+    keys: ["30", "short", "summary", "who", "about", "bio", "intro", "tldr"],
+    html: `
+      <p>I'm a Lead Product Designer at Novo, with 10+ years in product design across fintech, SaaS, agencies and consumer tech. I work in three areas: AI-assisted design systems, AI product design and fintech, on web and mobile.</p>
+      <div class="a-stats">
+        <div><b>+50%</b><span>activation rate in the first month at Novo</span></div>
+        <div><b>1 mo → 1 wk</b><span>design cycle with the AI-assisted design system</span></div>
+        <div><b>200+</b><span>components migrated to Figma for Google</span></div>
+      </div>
+      <p>Start with the <a href="#design-system">AI-assisted design system</a> or the <a href="#onboarding">first-time experience</a>.</p>`,
+  },
+  {
+    id: "ai",
+    q: "What have you built with AI?",
+    keys: ["ai", "llm", "agent", "assistant", "chat", "claude", "conversational", "model", "prompt", "componetizer"],
+    html: `
+      <ul class="a-list">
+        <li><a href="#design-system">AI-assisted design system</a>: it connects the web app, Claude Code and Figma tokens to one UI kit, so design and code stay in sync.</li>
+        <li><a href="#componetizer">Design System Componetizer</a>: a custom Claude skill that builds Claude artifacts and Figma frames and ships GitHub pull requests from that system.</li>
+        <li>The design team's AI strategy at Novo. Design cycles went from a month to a week.</li>
+        <li>In progress: I'm designing the next version of <a href="#ai-assistant">Novo's in-app AI assistant</a>. It has not launched.</li>
+      </ul>`,
+  },
+  {
+    id: "impact",
+    q: "Show me the results",
+    keys: ["impact", "result", "metric", "number", "kpi", "outcome", "data", "growth", "activation"],
+    html: `
+      <table class="a-table">
+        <thead><tr><th>Work</th><th>What changed</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#onboarding">First-time experience</a></td><td>Activation rate, first month</td><td>+50%</td></tr>
+          <tr><td><a href="#onboarding">Launchpad rollout test</a></td><td>$1,000 funding rate, against control</td><td>+58%</td></tr>
+          <tr><td><a href="#design-system">AI-assisted design system</a></td><td>Design cycle</td><td>1 mo → 1 wk</td></tr>
+          <tr><td><a href="#sumux">Google sumUX</a></td><td>Components migrated to Figma</td><td>200+</td></tr>
+          <tr><td><a href="#sumux">Google sumUX</a></td><td>Design systems migrated</td><td>4+</td></tr>
+        </tbody>
+      </table>`,
+  },
+  {
+    id: "eng",
+    q: "How do you work with engineers?",
+    keys: ["engineer", "dev", "code", "react", "prototype", "process", "work", "handoff", "collaborat"],
+    html: `
+      <p>I close the gap between the mockup and the build:</p>
+      <ul class="a-list">
+        <li>I prototype in the product's own codebases (React web, Android Compose) with Claude Code, so we review real behavior instead of pictures.</li>
+        <li>The design system lives in Figma and in code as React components and tokens, connected through Figma MCP and Code Connect.</li>
+        <li>I decide what to build with evidence: painted-door tests, unmoderated prototype studies and funnel analytics.</li>
+      </ul>
+      <p>This site follows the same approach. It was designed and built in code.</p>`,
+  },
+  {
+    id: "clients",
+    q: "Who have you worked with?",
+    keys: ["client", "compan", "google", "logitech", "huge", "novo", "accuweather", "bizagi", "experience", "career", "job", "fintech", "bank"],
+    html: `
+      <ul class="a-list">
+        <li><b>Novo</b> (2023 to now): US business banking. Senior Product Designer, then Lead since 2025. The first-time experience, lending flows, Payroll and Taxes, and the design system.</li>
+        <li><b>Logitech G</b>, via BairesDev (2023): 0 to 1 audio mixing platform, now a live product.</li>
+        <li><b>Huge</b> (2019 to 2023): Google (the sumUX design systems, With Google Built-in, Wear OS, Google TV, Chrome) and AccuWeather.</li>
+        <li><b>Bizagi</b> (2015 to 2019): web, editorial and email design plus front-end build.</li>
+      </ul>
+      <p>The full list is under <a href="#experience">Experience</a>.</p>`,
+  },
+  {
+    id: "where",
+    q: "Where are you based?",
+    keys: ["based", "where", "location", "remote", "timezone", "time zone", "bogot", "colombia", "language", "english", "spanish", "relocat"],
+    html: `
+      <p>Bogotá, Colombia. I work remotely with a New York based company. Spanish is my native language and I work in English.</p>`,
+  },
+  {
+    id: "lead",
+    q: "Do you lead people?",
+    keys: ["lead", "manage", "mentor", "leadership", "team", "strategy", "senior", "staff"],
+    html: `
+      <ul class="a-list">
+        <li>At Novo I set the design team's AI strategy.</li>
+        <li>My research there (a painted-door test, an unmoderated prototype study and a funnel analytics review across eight core app pages) influenced what the team prioritised.</li>
+        <li>At Huge I managed 3 designers and facilitated workshops.</li>
+      </ul>`,
+  },
+  {
+    id: "quotes",
+    q: "What do colleagues say?",
+    keys: ["say", "recommend", "reference", "colleague", "feedback", "testimonial", "people"],
+    html: `
+      <p class="a-quote">"He's leveled up our design process and language, and I've been inspired by his creativity and eye for detail."</p>
+      <small>John Chang · Senior Product Designer @ Netflix</small>
+      <p class="a-quote">"Not only reliable, but also delivers at premium quality every time."</p>
+      <small>Amar Mehta · Sr UX Program Manager @ Google</small>
+      <p class="a-quote">"He is a 'triple threat' with the top design skills to deliver high quality work across a broad range of requirements, a true passion for what he does, and the communication skills to pragmatically manage projects effectively…"</p>
+      <small>Tim Burton · VP of Marketing @ Bizagi</small>`,
+  },
+];
+const ANSWERS = document.body.classList.contains("folio") ? ANSWERS_FOLIO : ANSWERS_HOME;
 
 const FALLBACK = `
   <p>I don't have a written answer for that one. This box is scripted, so I'd rather say so than guess.</p>
@@ -281,6 +383,20 @@ if (!reduced) {
   // Late-loading media moves the lines without a scroll event, so re-read when the page height changes.
   if ("ResizeObserver" in window) new ResizeObserver(() => { if (!tick) tick = requestAnimationFrame(read); }).observe(document.body);
   read();
+}
+
+// Teams: the full-colour logos are only needed on hover, so they are fetched when the row comes near the screen and
+// only where a pointer can hover. Phones never download them.
+{
+  const row = document.querySelector(".logo-slider"), waiting = row ? [...row.querySelectorAll("img.color[data-src]")] : [];
+  if (waiting.length && matchMedia("(hover: hover)").matches && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((en) => {
+      if (!en.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      Promise.all(waiting.map((im) => { im.src = im.dataset.src; im.removeAttribute("data-src"); return im.decode().catch(() => {}); })).then(() => row.classList.add("colors"));
+    }, { rootMargin: "100% 0px" });
+    io.observe(row);
+  }
 }
 
 // Project cards stack as you scroll, on every screen size. A card taller than the screen first scrolls to its
