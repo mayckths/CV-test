@@ -223,7 +223,7 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 /* The brief's step 1 (27 Dec 2026), portfolio layout only. */
 .split-lede a { color: inherit; text-decoration: none; border-bottom: 2px solid var(--line-strong); transition: border-color .2s; }
 .split-lede a:hover { border-color: var(--accent); }
-.folio .split-now i { animation: none; }
+.folio .split-now i { animation: none; background: #3d44e3; }   /* blue (Mayck, 27 Dec 2026): the same blue as the assistant's mark */
 /* Each number is a link to the card that explains it; the whole cell takes the click. */
 .figures dl > div { position: relative; }
 .figures dt a { color: inherit; text-decoration: none; }
