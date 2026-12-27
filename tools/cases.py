@@ -9,7 +9,7 @@ Run from the repository root:
 How a page moves from draft to published
 - Anything still missing is written in the content below as  [[FILL: what is needed | example of the answer]].
   A blank that starts with "(optional)" does not hold a page back.
-- A case with a required blank, or with "draft": True, is written to drafts/<slug>.html. Nothing on the site links
+- A case with a required blank, with "draft": True, or with a "hold" note (work that needs clearance), is written to drafts/<slug>.html. Nothing on the site links
   there, and the page says it is a draft.
 - A case with no required blank and "draft": False is written to work/<slug>.html. Blocks whose only content is an
   optional blank are left out.
@@ -19,7 +19,7 @@ How a page moves from draft to published
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STAMP = "20261227b"                      # version stamp for styles.css; keep it in step with the pages
+STAMP = "20261227c"                      # version stamp for styles.css; keep it in step with the pages
 HOME = "../next.html"                    # the page the case pages return to
 FILL = re.compile(r"\[\[FILL:\s*(.*?)\s*(?:\|\s*(.*?)\s*)?\]\]", re.S)
 
@@ -30,40 +30,78 @@ DECISION_SHAPE = "what you decided; why; how you validated it; what you rejected
 
 CASES = [
     {
-        "slug": "design-system", "draft": True,
+        "slug": "assistant-ui-kit", "draft": True,
+        "hold": "It describes unreleased Novo work. It stays a draft until Novo clears the details, even when every blank is filled.",
         "eyebrow": "Novo Platform · Lead Product Designer · 2026",
-        "title": "One UI kit for design and code took design cycles from a month to a week",
-        "tags": "Design system · Claude Code · Figma tokens",
-        "summary": "The AI-assisted design system I created at Novo, and the Claude skill that builds from it.",
+        "title": "An AI-assisted UI kit that took design cycles from a month to a week",
+        "tags": "UI kit · Claude Code · Figma tokens",
+        "summary": "The UI kit I built for Novo's AI assistant on top of the Novo design system, and the AI workflow around it.",
         "overview": [
-            ("Problem", F("the problem before the system", '"design and code drifted, each screen was rebuilt by hand in three places"')),
-            ("My role", "I created the system and set the design team's AI strategy."),
-            ("Team and timeline", F("team and timeline", '"me plus 2 front-end engineers, 10 weeks"')),
-            ("Platforms", "Web app, Claude Code and Figma."),
-            ("Outcome", "Design cycles went from a month to a week."),
+            ("Problem", "Novo's AI assistant was effectively two products. Each chat element was built once for web and once for Android, with no shared kit, so the two were kept in step by hand."),
+            ("My role", "Design owner, responsible for the project. I built the kit, and the code prototype with Claude Code."),
+            ("Team", "A developer partner who reviewed the kit for handoff, the people who own support escalation, the engineers building the AutoPay flows and a reviewer for disputes. " + F("team size and job titles", '"me, 1 design engineer, 2 Android engineers, 1 support lead"', optional=True)),
+            ("Timeline", "Prototype: 22 October to 3 November 2026. Kit checked 1:1 as a Claude artifact by 6 November. In-chat services: 17 to 24 November. " + F("when the Figma kit was started and the total duration", '"started in September, 10 weeks in all"', optional=True)),
+            ("Platforms", "Desktop web (React) and Android (Compose Multiplatform)."),
+            ("Outcome", "A web and an Android prototype built from one kit. Design cycles went from a month to a week."),
         ],
         "cover": '<div class="cp-cover case-media bleed" style="--frame:#ffffff"><img src="../assets/componetizer.webp" alt="Componetizer plugin panel next to a Figma frame being audited against the design system" width="1200" height="957" /></div>',
         "sections": [
-            ("Context", "One UI kit is the source of truth for designers and developers",
-             ["The system connects the web app, Claude Code and Figma tokens to a single UI kit, so design and code stay in sync."]),
-            ("Architecture", "How a token travels from Figma to the product",
-             [F("token architecture", '"primitive, semantic and component layers, N tokens"'),
-              F("scale numbers", '"N components, N platforms, N designers and N engineers using it"')]),
+            ("Context", "The assistant was two products, kept in step by hand",
+             ["Pills, bubbles, badges, history rows and the composer were each built per platform. Nothing was shared, so the two versions drifted apart.",
+              "On Android the assistant was an \"Ask AI\" tab with its own logo, blue chips, a boxed input under a long disclaimer and a three-dot typing indicator. On desktop the greeting used a typeface the design system does not allow.",
+              "The assistant opened on an empty prompt, and support conversations lived outside it with no unread signal.",
+              "This mattered most to customers in their first 90 days, and to the designers and engineers keeping two platforms aligned.",
+              F("how slow or costly this was before", '"a new chat component took N days per platform"', optional=True)]),
+            ("Architecture", "A separate kit on top of the design system, in four layers of tokens",
+             ["The kit is its own library. It sits on top of the Novo design system, reuses its variables and primitives, and adds only what chat needs.",
+              "Tokens come in four layers: primitives (colour ramps and opacity tints), the design system's semantic roles, each design system component's own variables, and the chatbot's own tokens. That is 572 Figma variables in one light theme.",
+              "The kit's readme lists 46 chat-specific components in 9 groups, 25 primitives inherited from the design system and 23 icons.",
+              F("how many designers and engineers use the kit", '"N designers and N engineers"', optional=True)]),
             ("decisions", None, [
-                F("decision 1", DECISION_SHAPE), F("decision 2", DECISION_SHAPE), F("decision 3", DECISION_SHAPE)]),
-            ("AI in the workflow", "A Claude skill builds from the system and opens the pull request",
-             ["The Design System Componetizer is a custom Claude skill. It builds Claude artifacts and Figma frames from the connected system and ships GitHub pull requests.",
-              F("each AI tool, the task it did, and what you changed by hand", '"Claude Code: generated the component variants. I rewrote the spacing tokens by hand."')]),
+                {"title": "One kit on top of the Novo design system, with no parallel custom components", "rows": [
+                    ("Why", "So desktop and mobile read as one product, and to stop building each element once per platform."),
+                    ("How I validated it", "Both prototypes were built from the kit, with 60 web and 99 Android unit tests passing, and a 1:1 check of all 11 kit pages. " + F("any validation with users", '"N customers tried the prototype"', optional=True)),
+                    ("What I rejected", "Custom versions of components the design system already has, the off-system greeting typeface, three-dot typing, and the design system's tag for status (a status badge instead)."),
+                    ("What changed", "The same menu on both platforms, a rebuilt Android experience, and a list of seven open decisions where the kit and the code disagree.")]},
+                {"title": "The kit mirrored as a Claude artifact, with one JSON spec that builds the same screen in React and in Figma", "rows": [
+                    ("Why", "One source of truth for developers, and screens that can be composed in both places."),
+                    ("How I validated it", "A test screen built from the spec matched the artifact's render, a 16-artboard conversation test was built in both, and rebuilding the bundle gave a byte-identical result."),
+                    ("What I rejected", "Patching one-off values by hand, and working around kit bugs instead of reporting them."),
+                    ("What changed", "The check found a stale type scale, and about 45 components were re-authored. Testing also surfaced the 8 px and 16 px message spacing rules and a \"picked\" state for chips.")]},
+                {"title": "In-chat services (AutoPay, disputes, support) as one flow system, not one pattern per flow", "rows": [
+                    ("Why", "One integrated experience whatever starts it. One main agent hands off to sub-agents, with one open flow per chat."),
+                    ("How I validated it", "A table of rules by moment (trigger, enter, in the flow, side question, return, finish, close), with screens per service in Figma, checked against constraints from the credit cards and customer support teams. " + F("any testing with users", '"N usability sessions on the AutoPay flow"', optional=True)),
+                    ("What I rejected", "A percentage or status for AutoPay, \"paused\" language, implying a live agent on escalation, and chatbot-first support. The team also decided against tabbed chats."),
+                    ("What changed", "An event line that says the assistant is answering, \"support request\" naming, and one fixed banner component applied across 14 screens.")]},
+            ]),
+            ("AI in the workflow", "Claude built from the kit, and I directed and corrected it",
+             ["Claude Code built the web and Android prototypes against the kit and a mock backend.",
+              "Claude, connected to Figma, built screens and boards from real kit instances, extracted specs from the kit's pages and removed a stray padding from 111 mobile screens.",
+              "Claude artifacts hold the kit as a React bundle with its tokens and a screen composer. The review deck and the one-pager were made the same way.",
+              "A generator script produced four candidates for the thinking animation. One is in the prototype.",
+              "By hand: I built the trigger, enter and entry-point sections myself, drafted the de-escalation components, and corrected the agent bubble styling, the status component and the support model. Publishing the kit library stays with me.",
+              "The Design System Componetizer is a custom Claude skill I built. It builds Claude artifacts and Figma frames and ships GitHub pull requests.",
+              F("what you changed by hand in the code", '"I rewrote the composer spacing and the history list by hand"', optional=True)]),
             ("Constraints and trade-offs", None,
-             [F("constraints and trade-offs", '"what compliance, engineering or time limited, and what you gave up"', optional=True)]),
+             ["Trust: escalation does not always reach a person, so the copy cannot imply a live agent. AutoPay consent needs a checkbox before agreeing. The composer carries a hint not to share sensitive information.",
+              "Engineering: the prototype runs on a mock backend. There is no way to regenerate an answer yet, so \"Try again\" shows the question twice.",
+              "Time: disputes and AutoPay come first, with graceful transitions later.",
+              "Given up for now: summary cards, support cards and attachments on mobile, an AutoPay status, and tabbed chats."]),
             ("results", "Design cycles went from a month to a week",
              {"figures": [("1 mo → 1 wk", "design cycle")],
-              "notes": [F("how the month-to-week change was measured", '"average of N projects before and after"')]}),
-            ("What I learned", None, [F("a limitation or something that did not work", '"two or three sentences, including one thing you would change"')]),
-            ("Credits", None, [F("credits: who else worked on it and which part was yours", '"Built with A (front-end) and B (design ops). I owned the token model and the skill."', optional=True)]),
+              "notes": ["The web and Android prototypes were built between 22 October and 3 November 2026.",
+                        "The assistant has not launched and nothing is instrumented yet, so there are no usage numbers to show.",
+                        F("how the month-to-week change was measured", '"which projects, and how long each took before and after"')]}),
+            ("What I learned", None,
+             ["The Claude artifact drifted from the Figma kit until a 1:1 check caught it.",
+              "Extraction from Figma missed hidden layers and nested overrides, and the dropdown had to be authored by hand.",
+              "Several components hardcode their content instead of exposing properties.",
+              "Two sessions once ran the same migration at the same time and had to be reconciled.",
+              F("what you would change, in your own words", '"one or two sentences"')]),
+            ("Credits", None, ["Design: me, with Claude Code.", F("colleagues to credit by name and role, if they agree", '"Handoff review: A (design engineer). Escalation rules: B (support lead)."', optional=True)]),
             ("Proof", None,
-             [F("what can be shown publicly: diagrams, screens, a demo recording", '"a token diagram, two Figma screens and a 40-second recording of the skill"'),
-              F("public artefact link", '"Storybook, repo or video"', optional=True)]),
+             [F("which of these Novo clears to show: the kit artifact, the Figma kit, the conversation tests, the flow rules table, the thinking animation, web and mobile screenshots", '"the token diagram, four kit screenshots and the thinking animation"'),
+              F("a demo recording or a public link", '"a 40-second recording of a screen being built from the spec"', optional=True)]),
         ],
     },
     {
@@ -153,8 +191,9 @@ def para(text, draft):
     """One paragraph. Blanks are shown as they are written, highlighted; links pass through."""
     if text.lstrip().startswith("<a "):
         return "<p>%s</p>" % text
-    if not draft and only_optional_blank(text):
-        return ""
+    if not draft:                         # a published page never shows an optional blank
+        text = FILL.sub(lambda m: "" if is_optional(m.group(1)) else m.group(0), text).strip()
+        if not text: return ""
     out, last = "", 0
     for m in FILL.finditer(text):
         out += html.escape(text[last:m.start()], quote=False) + '<mark class="fill">%s</mark>' % html.escape(m.group(0), quote=False)
@@ -163,7 +202,11 @@ def para(text, draft):
 
 def section(label, head, body, draft, n):
     if label == "decisions":
-        cards = "".join('<li><span class="cp-label">Decision %d</span>%s</li>' % (i + 1, para(b, draft)) for i, b in enumerate(body))
+        def card(i, b):
+            if isinstance(b, str): return '<li><span class="cp-label">Decision %d</span>%s</li>' % (i + 1, para(b, draft))
+            rows = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (html.escape(k), para(v, draft)[3:-4]) for k, v in b["rows"])
+            return '<li><span class="cp-label">Decision %d</span><h3>%s</h3><dl class="cp-why">%s</dl></li>' % (i + 1, html.escape(b["title"]), rows)
+        cards = "".join(card(i, b) for i, b in enumerate(body))
         return '<section class="cp-sec" aria-labelledby="s%d"><p class="cp-label">Key decisions</p><h2 id="s%d">Three decisions that shaped it</h2><ol class="cp-decisions">%s</ol></section>' % (n, n, cards)
     if label == "results":
         figs = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (html.escape(a), html.escape(b)) for a, b in body["figures"])
@@ -184,7 +227,7 @@ def section(label, head, body, draft, n):
 def page(c, draft, total, required, nxt):
     over = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (html.escape(k), para(v, draft)[3:-4]) for k, v in c["overview"] if draft or not only_optional_blank(v))
     secs = "".join(section(l, h, b, draft, i) for i, (l, h, b) in enumerate(c["sections"]))
-    bar = '<p class="draft-bar" role="note"><b>Draft.</b> Nothing on the site links to this page. %d blank%s left, %d required. Each one is highlighted below.</p>' % (total, "" if total == 1 else "s", required) if draft else ""
+    bar = '<p class="draft-bar" role="note"><b>Draft.</b> Nothing on the site links to this page. %d blank%s left, %d required. Each one is highlighted below.%s</p>' % (total, "" if total == 1 else "s", required, " " + html.escape(c["hold"]) if c.get("hold") else "") if draft else ""
     desc = html.escape(c["summary"], quote=True)
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -243,10 +286,11 @@ def page(c, draft, total, required, nxt):
 def text_of(c):
     parts = [v for _, v in c["overview"]]
     for _, _, b in c["sections"]:
-        parts += b if isinstance(b, list) else b.get("notes", [])
+        for x in (b if isinstance(b, list) else b.get("notes", [])):
+            parts += [x] if isinstance(x, str) else [v for _, v in x["rows"]]
     return "\n".join(parts)
 
-SHORT = {"design-system": "AI-assisted design system", "first-time-experience": "First-time experience", "logitech-g": "Logitech G audio mixer"}
+SHORT = {"assistant-ui-kit": "AI-assisted UI kit", "first-time-experience": "First-time experience", "logitech-g": "Logitech G audio mixer"}
 
 def cap(s):
     return s[:1].upper() + s[1:]
@@ -262,7 +306,7 @@ def build():
     state = {}
     for c in CASES:
         found = blanks(text_of(c)); req = [b for b in found if not is_optional(b[0])]
-        state[c["slug"]] = c["draft"] or bool(req)
+        state[c["slug"]] = c["draft"] or bool(req) or bool(c.get("hold"))
     for i, c in enumerate(CASES):
         found = blanks(text_of(c)); req = [b for b in found if not is_optional(b[0])]
         draft = state[c["slug"]]
@@ -271,7 +315,7 @@ def build():
         out = os.path.join(ROOT, "drafts" if draft else "work", c["slug"] + ".html")
         open(out, "w").write(page(c, draft, len(found), len(req), {"slug": nxt["slug"], "short": SHORT[nxt["slug"]]}))
         where = ("drafts/%s.html (draft, not linked)" if draft else "work/%s.html (published)") % c["slug"]
-        lines += ["## %s" % SHORT[c["slug"]], "", "Page: `%s`. %d required, %d optional." % (where, len(req), len(found) - len(req)), ""]
+        lines += ["## %s" % SHORT[c["slug"]], "", "Page: `%s`. %d required, %d optional." % (where, len(req), len(found) - len(req)), ""] + (["On hold: " + c["hold"], ""] if c.get("hold") else [])
         for kind, items in (("Required", req), ("Optional", [b for b in found if is_optional(b[0])])):
             if items:
                 lines += ["**%s**" % kind, ""] + ["- %s. Shape of the answer: %s" % (cap(w.replace("(optional) ", "").strip()), e) for w, e in items] + [""]

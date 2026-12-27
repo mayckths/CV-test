@@ -3,29 +3,29 @@
 Everything still missing from the case pages, by page. Written by `tools/cases.py`; do not edit by hand.
 Send the answers in any form. A page is published once all its required items are filled.
 
-## AI-assisted design system
+## AI-assisted UI kit
 
-Page: `drafts/design-system.html (draft, not linked)`. 11 required, 3 optional.
+Page: `drafts/assistant-ui-kit.html (draft, not linked)`. 3 required, 9 optional.
+
+On hold: It describes unreleased Novo work. It stays a draft until Novo clears the details, even when every blank is filled.
 
 **Required**
 
-- The problem before the system. Shape of the answer: "design and code drifted, each screen was rebuilt by hand in three places"
-- Team and timeline. Shape of the answer: "me plus 2 front-end engineers, 10 weeks"
-- Token architecture. Shape of the answer: "primitive, semantic and component layers, N tokens"
-- Scale numbers. Shape of the answer: "N components, N platforms, N designers and N engineers using it"
-- Decision 1. Shape of the answer: what you decided; why; how you validated it; what you rejected; what changed
-- Decision 2. Shape of the answer: what you decided; why; how you validated it; what you rejected; what changed
-- Decision 3. Shape of the answer: what you decided; why; how you validated it; what you rejected; what changed
-- Each AI tool, the task it did, and what you changed by hand. Shape of the answer: "Claude Code: generated the component variants. I rewrote the spacing tokens by hand."
-- How the month-to-week change was measured. Shape of the answer: "average of N projects before and after"
-- A limitation or something that did not work. Shape of the answer: "two or three sentences, including one thing you would change"
-- What can be shown publicly: diagrams, screens, a demo recording. Shape of the answer: "a token diagram, two Figma screens and a 40-second recording of the skill"
+- How the month-to-week change was measured. Shape of the answer: "which projects, and how long each took before and after"
+- What you would change, in your own words. Shape of the answer: "one or two sentences"
+- Which of these Novo clears to show: the kit artifact, the Figma kit, the conversation tests, the flow rules table, the thinking animation, web and mobile screenshots. Shape of the answer: "the token diagram, four kit screenshots and the thinking animation"
 
 **Optional**
 
-- Constraints and trade-offs. Shape of the answer: "what compliance, engineering or time limited, and what you gave up"
-- Credits: who else worked on it and which part was yours. Shape of the answer: "Built with A (front-end) and B (design ops). I owned the token model and the skill."
-- Public artefact link. Shape of the answer: "Storybook, repo or video"
+- Team size and job titles. Shape of the answer: "me, 1 design engineer, 2 Android engineers, 1 support lead"
+- When the Figma kit was started and the total duration. Shape of the answer: "started in September, 10 weeks in all"
+- How slow or costly this was before. Shape of the answer: "a new chat component took N days per platform"
+- How many designers and engineers use the kit. Shape of the answer: "N designers and N engineers"
+- Any validation with users. Shape of the answer: "N customers tried the prototype"
+- Any testing with users. Shape of the answer: "N usability sessions on the AutoPay flow"
+- What you changed by hand in the code. Shape of the answer: "I rewrote the composer spacing and the history list by hand"
+- Colleagues to credit by name and role, if they agree. Shape of the answer: "Handoff review: A (design engineer). Escalation rules: B (support lead)."
+- A demo recording or a public link. Shape of the answer: "a 40-second recording of a screen being built from the spec"
 
 ## First-time experience
 
