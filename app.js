@@ -1092,8 +1092,8 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
   document.body.classList.add("cur");   // the buttons the circle stands in for step aside (styles.css)
   const tip = document.createElement("div");
   tip.className = "page-cursor"; tip.dataset.state = "off"; tip.setAttribute("aria-hidden", "true");
-  // One disc: empty as a dot, with an arrow, with a word, or larger as a lens over the logos
-  tip.innerHTML = '<div><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span><em></em></div>';
+  // One disc: empty as a dot, with an arrow, a mushroom or a word, or larger as a lens over the logos
+  tip.innerHTML = '<div><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="shroom" viewBox="0 0 24 24" width="28" height="28"><path d="M3.5 12.5c0-4.7 3.8-8.5 8.5-8.5s8.500 3.800 8.500 8.500c0 .6-.4 1-1 1h-15c-.6 0-1-.4-1-1zM9.800 13.500v4.300a2.200 2.200 0 0 0 4.400 0v-4.300" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.600" cy="9.600" r="1.150" fill="currentColor"/><circle cx="13.400" cy="7.700" r="1.350" fill="currentColor"/><circle cx="16.500" cy="10.600" r=".9" fill="currentColor"/></svg><span></span><em></em></div>';
   document.body.appendChild(tip);
   const disc = tip.firstChild, word = tip.querySelector("span"), pane = tip.querySelector("em");
   // A dialog sits above the whole page. Shown as a popover, the circle sits up there with it, raised again each
@@ -1135,7 +1135,7 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
     // The footer, once its particles are running: the dot becomes one of them (see drift below). Links stay exact.
     if (foot && footSlot && footSlot.classList.contains("live") && foot.contains(t) && (t === footSlot || !t.closest(BUSY))) return MOTE;
     if (t.closest(BUSY)) return LINK;
-    if (heroEl && heroEl.contains(t)) return heroEl.classList.contains("on-rock") ? says("Grow") : DOT;
+    if (heroEl && heroEl.contains(t)) return heroEl.classList.contains("on-rock") ? { state: "on", way: "grow" } : DOT;   // a mushroom: a press plants one
     const card = t.closest(".stack > .case");
     if (card) {
       const a = t.closest(".case-media") && card.querySelector("a.link[href^='http']");

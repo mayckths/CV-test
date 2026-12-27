@@ -784,9 +784,10 @@ body.cur-on.cur-flat dialog { cursor: auto; }   /* no popover in this browser: t
 .page-cursor svg, .page-cursor span { position: absolute; left: 50%; top: 50%; opacity: 0; transition: opacity .16s ease, transform .36s cubic-bezier(.2, .7, .2, 1); }
 .page-cursor svg { width: 24px; height: 24px; margin: -12px 0 0 -12px; transform: scale(.5); }
 .page-cursor span { transform: translate(-50%, -50%) scale(.5); font: 600 14px/1 var(--text); white-space: nowrap; }
-.page-cursor[data-state="on"]:not([data-way="open"]) svg { opacity: 1; transform: none; }
-.page-cursor[data-state="on"][data-way="prev"] svg { transform: rotate(180deg); }
-.page-cursor[data-state="on"][data-way="down"] svg { transform: rotate(90deg); }
+.page-cursor svg.shroom { width: 36px; height: 36px; margin: -18.5px 0 0 -18px; }
+.page-cursor[data-state="on"]:not([data-way="open"], [data-way="grow"]) svg:not(.shroom), .page-cursor[data-state="on"][data-way="grow"] svg.shroom { opacity: 1; transform: none; }
+.page-cursor[data-state="on"][data-way="prev"] svg:not(.shroom) { transform: rotate(180deg); }
+.page-cursor[data-state="on"][data-way="down"] svg:not(.shroom) { transform: rotate(90deg); }
 .page-cursor[data-state="on"][data-way="open"] span { opacity: 1; transform: translate(-50%, -50%); }
 .page-cursor em { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; transition: opacity .2s ease; }
 .page-cursor[data-state="lens"] em { opacity: 1; }
