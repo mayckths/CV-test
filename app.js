@@ -102,7 +102,7 @@ const ANSWERS_FOLIO = [
     keys: ["ai", "llm", "agent", "assistant", "chat", "claude", "conversational", "model", "prompt", "componetizer"],
     html: `
       <ul class="a-list">
-        <li><a href="#componetizer">Design System Componetizer</a>: a Figma plugin I built that works with a Claude skill to bring any Figma screen fully onto the design system without changing how it looks.</li>
+        <li><a href="#componetizer">Design System Componetizer</a>: a Figma plugin I built that works with a Claude skill. It screenshots any screen from the production web app and turns it into a Figma frame with the design system fully applied, without changing how it looks.</li>
         <li><a href="#ai-assistant">Novo AI assistant</a> (in progress): I am designing the next version and built its UI kit on top of the Novo design system. It has not launched.</li>
         <li>The design team's AI strategy at Novo. Design cycles went from a month to a week.</li>
       </ul>`,

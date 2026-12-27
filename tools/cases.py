@@ -19,7 +19,7 @@ How a page moves from draft to published
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STAMP = "20261227f"                      # version stamp for styles.css; keep it in step with the pages
+STAMP = "20261227g"                      # version stamp for styles.css; keep it in step with the pages
 HOME = "../next.html"                    # the page the case pages return to
 FILL = re.compile(r"\[\[FILL:\s*(.*?)\s*(?:\|\s*(.*?)\s*)?\]\]", re.S)
 
@@ -34,7 +34,7 @@ CASES = [
         "eyebrow": "Novo Platform · Lead Product Designer · 2026",
         "title": "The Componetizer took design cycles from a month to a week",
         "tags": "Figma plugin · Claude skill · Design system",
-        "summary": "A Figma plugin I built that works with a Claude skill to bring any Figma screen fully onto the design system without changing how it looks.",
+        "summary": "A Figma plugin I built that works with a Claude skill. It turns any screen from the production web app, or any Figma screen, into a frame with the design system fully applied, without changing how it looks.",
         "overview": [
             ("Problem", "Screens pasted in from code, imported from another tool, built in a hurry or inherited from an older design system look fine but are off-system underneath. Fixing one by hand takes hundreds of small edits, so it does not get done."),
             ("My role", "I designed and built the plugin and the skill behind it."),
@@ -58,7 +58,8 @@ CASES = [
                  ["Dividers", "Replaces stray 1 px rectangles with the divider component."],
                  ["Corner radius", "Binds raw radii to the radius scale."],
                  ["Structure", "Renames auto-named layers by role and repairs broken layout scaffolding."]],
-              "notes": ["It sorts every layer by where it came from (raw, an older design system or the current one) and remaps the older ones forward."]}),
+              "notes": ["It can start from the product itself: it screenshots any screen from the production web app and turns it into a Figma frame with the design system fully applied.",
+                        "It sorts every layer by where it came from (raw, an older design system or the current one) and remaps the older ones forward."]}),
             ("decisions", None, [
                 {"title": "Visual parity is the first rule", "rows": [
                     ("Why", "A tool that fixes a file by quietly changing how it looks will not be trusted, and nobody will run it."),
