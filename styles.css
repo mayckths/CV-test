@@ -760,19 +760,35 @@ main > .art { margin-top: clamp(64px, 9vw, 128px); }
 .wheel-cursor span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--bg); font: 600 14px/1 var(--text); letter-spacing: 0; box-shadow: 0 0 0 1.5px rgba(255, 250, 245, .6), 0 10px 26px -10px rgba(31, 28, 28, .6); opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .3s cubic-bezier(.2, .7, .2, 1); }
 .wheel-cursor[data-way="open"].on svg { opacity: 0; transform: scale(.6); }
 .wheel-cursor[data-way="open"].on span { opacity: 1; transform: scale(1); }
-/* The same badge on the rest of the preview page (app.js). It is always a black circle: an arrow, a word, or, over the
-   logos, a larger black lens that shows the logos under it in their own colours. It stands in for the system cursor. */
-body.badge, body.badge * { cursor: none !important; }
-.folio .hero.panel.grow { cursor: auto; }
-.page-cursor[data-way="down"].on svg { transform: scale(1) rotate(90deg); }
-.page-cursor[data-way="lens"] svg, .page-cursor[data-way="lens"] span { opacity: 0; }
-.page-cursor i { position: absolute; left: 50%; top: 50%; width: 152px; height: 152px; margin: -76px 0 0 -76px; border-radius: 50%; overflow: hidden; background: var(--ink); box-shadow: 0 0 0 1.5px rgba(255, 250, 245, .6), 0 10px 26px -10px rgba(31, 28, 28, .6); opacity: 0; transition: opacity .18s ease; }
-.page-cursor[data-way="lens"].on i { opacity: 1; }
-.page-cursor em { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+/* The preview page's cursor (app.js): with a mouse it is always a black circle. A small dot at rest, a little larger
+   on a link, and where a press does something it grows to hold an arrow or a word. Over the logos it grows into a
+   black lens that shows the logos under it in their own colours. Form fields and dialogs keep the system cursor. */
+body.cur-on, body.cur-on :not(input, textarea, select, dialog, dialog *) { cursor: none !important; }
+body.cur-on dialog { cursor: auto; }
+.page-cursor { position: fixed; left: 0; top: 0; z-index: 50; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.page-cursor > div { --d: 12px; position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; overflow: hidden; background: var(--ink); color: var(--bg); box-shadow: 0 0 0 1.5px rgba(255, 250, 245, .6), 0 10px 26px -10px rgba(31, 28, 28, .6); transition: width .36s cubic-bezier(.2, .7, .2, 1), height .36s cubic-bezier(.2, .7, .2, 1), margin .36s cubic-bezier(.2, .7, .2, 1), opacity .18s ease; }
+.page-cursor[data-state="off"] > div { opacity: 0; }
+.page-cursor[data-state="link"] > div { --d: 22px; }
+.page-cursor[data-state="on"] > div { --d: 64px; }
+.page-cursor[data-state="lens"] > div { --d: 152px; }
+.page-cursor svg, .page-cursor span { position: absolute; left: 50%; top: 50%; opacity: 0; transition: opacity .16s ease, transform .36s cubic-bezier(.2, .7, .2, 1); }
+.page-cursor svg { width: 24px; height: 24px; margin: -12px 0 0 -12px; transform: scale(.5); }
+.page-cursor span { transform: translate(-50%, -50%) scale(.5); font: 600 14px/1 var(--text); white-space: nowrap; }
+.page-cursor[data-state="on"]:not([data-way="open"]) svg { opacity: 1; transform: none; }
+.page-cursor[data-state="on"][data-way="prev"] svg { transform: rotate(180deg); }
+.page-cursor[data-state="on"][data-way="down"] svg { transform: rotate(90deg); }
+.page-cursor[data-state="on"][data-way="open"] span { opacity: 1; transform: translate(-50%, -50%); }
+.page-cursor em { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; transition: opacity .2s ease; }
+.page-cursor[data-state="lens"] em { opacity: 1; }
 .page-cursor em img { position: absolute; max-width: none; }
+.folio .hero.panel.grow { cursor: auto; }
 @media (hover: hover) {   /* under the lens the row keeps its greys: the colours are the lens's */
   .logo-slider.colors.lens .logo-track li:hover img.mono { opacity: .58; } .logo-slider.colors.lens .logo-track li:hover img.color { opacity: 0; }
 }
+/* With the circle doing their job, these step aside for a mouse. They stay in the page for the keyboard and show when focused. */
+body.cur .tile a.link:not(:focus-visible), body.cur .askmark-frame .am-replay:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.cur .tile p:not(.meta) { margin-bottom: 0; }
+body.cur .quotes-prev:not(:focus-visible), body.cur .quotes-next:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .wheel.live .stamps { display: block; position: absolute; left: 50%; top: calc(var(--s) * .06); width: 0; height: 0; margin: 0; }
 .wheel.live .stamp { position: absolute; left: calc(var(--s) * -.5); top: 0; width: var(--s); transform-origin: 50% calc(var(--s) * .62 + var(--R)); transition: opacity .3s ease; will-change: transform; }
 .wheel.live .stamp img { -webkit-user-drag: none; pointer-events: none; }

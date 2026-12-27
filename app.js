@@ -1175,19 +1175,23 @@ if (spot && typeof spot.showModal === "function") {
   }
 }
 
-// The preview page: with a mouse, a round badge follows the pointer wherever a press does something, and says what
-// it will do, the way the art wheel's does. It only ever adds a shortcut: scrolling, links and the keyboard work as before.
+// The preview page: with a mouse, the cursor is a black circle everywhere. At rest it is a small dot; where a press
+// does something it grows and says what it will do, the way the art wheel's does. It only ever adds a shortcut:
+// scrolling, links and the keyboard work as before.
 if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  document.body.classList.add("cur");   // the buttons the circle stands in for step aside (styles.css)
   const tip = document.createElement("div");
-  tip.className = "wheel-cursor page-cursor"; tip.setAttribute("aria-hidden", "true");
-  // Always a black circle: with an arrow, with a word, or larger as a lens over the logos
-  tip.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span><i><em></em></i>';
+  tip.className = "page-cursor"; tip.dataset.state = "off"; tip.setAttribute("aria-hidden", "true");
+  // One disc: empty as a dot, with an arrow, with a word, or larger as a lens over the logos
+  tip.innerHTML = '<div><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span><em></em></div>';
   document.body.appendChild(tip);
-  const word = tip.querySelector("span"), pane = tip.querySelector("em");
+  const disc = tip.firstChild, word = tip.querySelector("span"), pane = tip.querySelector("em");
   const heroEl = document.querySelector(".hero.grow"), slider = document.querySelector(".logo-slider");
+  const again = document.querySelector(".askmark-frame .am-replay");
   const cardList = stack ? [...stack.children] : [];
-  const BUSY = "a, button, input, textarea, select, summary, label, video[controls], [role=button]";
-  let x = 0, y = 0, queued = 0, seen = false, zone = null, idle = 0;
+  const BUSY = "a, button, summary, label, video[controls], [role=button]";
+  const OFF = { state: "off" }, DOT = { state: "dot" }, LINK = { state: "link" };
+  let x = 0, y = 0, queued = 0, seen = false, zone = OFF, idle = 0, touched = false;
 
   // The next card's own place in the page, worked out from the cards' heights because a stuck card reports where it is held.
   const toNext = (card) => {
@@ -1198,34 +1202,36 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
     for (let j = 0; j <= i; j++) top += cardList[j].offsetHeight + gap;
     go(top - (84 + (i + 1) * 14) + 2);
   };
-  const open = (a) => () => window.open(a.href, "_blank", "noopener");
-  const verb = (a) => /youtube\.com|youtu\.be/.test(a.href) ? "Watch" : "Visit";
+  const says = (text, act, tap) => ({ state: "on", way: "open", word: text, act, tap });
+  const opens = (a) => says(/youtube\.com|youtu\.be/.test(a.href) ? "Watch" : "Visit", () => window.open(a.href, "_blank", "noopener"), true);
 
   const zoneAt = (t) => {
-    if (!t || !t.closest || t.closest(".top, dialog, .wheel, .skip")) return null;
-    if (t.closest(".figures dl > div")) return { way: "open", word: "View" };                      // the number is already a link to its card
-    if (heroEl && heroEl.contains(t)) return heroEl.classList.contains("on-rock") && !t.closest(BUSY) ? { way: "open", word: "Grow" } : null;
-    if (t.closest(BUSY)) return null;
+    if (!t || !t.closest || t.closest("dialog, input, textarea, select")) return OFF;      // a form field keeps its own cursor
+    const artTip = document.querySelector(".wheel-cursor.on"); if (artTip && t.closest(".wheel")) return OFF;   // the art wheel shows its own
+    if (t.closest(".figures dl > div")) return says("View");                                 // the number is already a link to its card
+    const tile = t.closest(".tile"), site = tile && tile.querySelector("a.link[href^='http']");
+    if (site) return opens(site);                                                             // the whole tile, picture and text
+    if (again && t.closest(".askmark-frame")) return says("Replay", () => again.click(), true);
+    if (t.closest(BUSY)) return LINK;
+    if (heroEl && heroEl.contains(t)) return heroEl.classList.contains("on-rock") ? says("Grow") : DOT;
     const card = t.closest(".stack > .case");
     if (card) {
       const a = t.closest(".case-media") && card.querySelector("a.link[href^='http']");
-      return a ? { way: "open", word: verb(a), act: open(a) } : { way: "down", act: () => toNext(card) };
+      return a ? opens(a) : { state: "on", way: "down", act: () => toNext(card) };
     }
-    const tile = t.closest(".tile");
-    if (tile) { const a = t.closest(".tile-media") && tile.querySelector("a.link[href^='http']"); return a ? { way: "open", word: verb(a), act: open(a) } : null; }
-    if (slider && slider.contains(t)) return slider.classList.contains("colors") ? { way: "lens" } : null;
+    if (slider && slider.contains(t)) return slider.classList.contains("colors") ? { state: "lens" } : DOT;
     if (qrow && qrow.contains(t)) {
       const r = qrow.getBoundingClientRect(), right = x > r.left + r.width / 2;
       const btn = quotes.querySelector(right ? ".quotes-next" : ".quotes-prev");
-      return btn && !btn.hidden ? { way: right ? "next" : "prev", act: () => btn.click() } : null;
+      return btn && !btn.hidden ? { state: "on", way: right ? "next" : "prev", act: () => btn.click() } : DOT;
     }
-    return null;
+    return DOT;
   };
 
   // Logos: the circle grows into a black lens, and the logos under it show through in their own colours. The lens
   // holds its own copies of the logos on screen, kept exactly over the real ones; their dark parts are turned white
   // so that every logo reads on black. The row stands still while the pointer is over it, so the copies stay true.
-  const R = 76, lit = new Map();
+  const lit = new Map();
   const onBlack = (img) => {
     const key = img.currentSrc || img.src;
     if (lit.has(key)) return lit.get(key);
@@ -1262,32 +1268,46 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
     }
   };
 
-  if (slider) slider.addEventListener("scroll", () => { if (lensOn) { lens(false); lens(true); put(); } }, { passive: true });   // reduced motion: the row scrolls by hand
-  const put = () => { queued = 0; tip.style.transform = `translate(${x}px, ${y}px)`; if (lensOn) pane.style.transform = `translate(${(R - x).toFixed(1)}px, ${(R - y).toFixed(1)}px)`; };
+  const relens = () => { if (lensOn) { lens(false); lens(true); put(); } };
+  if (slider) {
+    slider.addEventListener("scroll", relens, { passive: true });   // reduced motion: the row scrolls by hand
+    slider.addEventListener("load", relens, true);                  // a colour file that arrives while the lens is open
+  }
+  const put = () => { queued = 0; tip.style.transform = `translate(${x}px, ${y}px)`; if (lensOn) pane.style.transform = `translate(${(-x).toFixed(1)}px, ${(-y).toFixed(1)}px)`; };
   const show = (z) => {
     zone = z;
-    tip.classList.toggle("on", !!z);
-    document.body.classList.toggle("badge", !!z);   // the circle stands in for the system cursor
-    if (z) { tip.dataset.way = z.way; if (z.word) word.textContent = z.word; }
-    lens(!!z && z.way === "lens"); if (lensOn) put();
+    tip.dataset.state = z.state;
+    if (z.way) tip.dataset.way = z.way;
+    if (z.word) word.textContent = z.word;
+    lens(z.state === "lens"); if (lensOn) put();
   };
   document.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
-    seen = true; x = e.clientX; y = e.clientY;
+    if (!seen) { seen = true; document.body.classList.add("cur-on"); }   // the circle stands in for the system cursor
+    x = e.clientX; y = e.clientY;
     show(zoneAt(e.target));
     if (!queued) queued = requestAnimationFrame(put);
   }, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => { seen = false; show(null); });
-  // The page moved under a still pointer: put the badge away, and look again once the scrolling stops.
+  document.documentElement.addEventListener("pointerleave", () => show(OFF));
+  // The page moved under a still pointer: back to the dot, and look again once the scrolling stops.
   window.addEventListener("scroll", () => {
-    if (zone) show(null);
-    clearTimeout(idle); idle = setTimeout(() => { if (seen) show(zoneAt(document.elementFromPoint(x, y))); }, 160);
+    if (!seen) return;
+    if (zone.state !== "dot" && zone.state !== "off") show(DOT);
+    clearTimeout(idle); idle = setTimeout(() => show(zoneAt(document.elementFromPoint(x, y))), 160);
   }, { passive: true });
-  if (heroEl) new MutationObserver(() => { if (seen) { const t = document.elementFromPoint(x, y); if (t && heroEl.contains(t)) show(zoneAt(t)); } }).observe(heroEl, { attributes: true, attributeFilter: ["class"] });
+  if (heroEl) new MutationObserver(() => { if (seen && zone.state !== "off") { const t = document.elementFromPoint(x, y); if (t && heroEl.contains(t)) show(zoneAt(t)); } }).observe(heroEl, { attributes: true, attributeFilter: ["class"] });
+  // A press makes the circle swell for a moment.
+  document.addEventListener("pointerdown", (e) => {
+    touched = e.pointerType !== "mouse";
+    if (touched || reduced || zone.state === "off" || !disc.animate) return;
+    const big = zone.state === "on" || zone.state === "lens";
+    disc.animate([{ scale: 1 }, { scale: big ? 1.16 : 1.9, offset: 0.35 }, { scale: 1 }], { duration: 420, easing: "cubic-bezier(.2, .7, .2, 1)" });
+  }, { passive: true });
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || String(window.getSelection()).length) return;
-    x = e.clientX; y = e.clientY;
+    if (e.target.closest && e.target.closest(BUSY) && !e.target.closest(".figures")) return;   // a real link or button does its own thing
+    if (e.detail) { x = e.clientX; y = e.clientY; }
     const z = zoneAt(e.target);
-    if (z && z.act) z.act();
+    if (z.act && (!touched || z.tap)) z.act();   // a finger only gets the presses whose button stepped aside
   });
 }
