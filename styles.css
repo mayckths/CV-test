@@ -718,7 +718,7 @@ h1 em { font: italic 400 1.1em/0.9 var(--serif); letter-spacing: -0.01em; color:
 .quotes figcaption { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .quotes figcaption b { display: block; color: var(--ink); font-weight: 600; }
 
-/* Art: 3D pieces as stamps. Each shows as a dithered pixel print in one ink and resolves into the full render. */
+/* Art: 3D pieces as stamps, each showing its full render. */
 main > .art { margin-top: clamp(64px, 9vw, 128px); }
 .art-copy { max-width: 620px; }
 .art-copy p { color: var(--muted); margin: 14px 0 18px; font-size: 18px; }
@@ -736,9 +736,7 @@ main > .art { margin-top: clamp(64px, 9vw, 128px); }
 .stamp:nth-child(3) { transform: rotate(-1deg); } .stamp:nth-child(4) { transform: rotate(2.2deg) translateY(6px); }
 .stamp:hover, .stamp:focus-visible, .stamp.clear { transform: rotate(0) translateY(-6px); }
 .stamp-art { position: relative; aspect-ratio: 1; overflow: hidden; background: color-mix(in srgb, var(--ink) 14%, #fff); }
-.stamp-art img, .stamp-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.stamp-art canvas { image-rendering: pixelated; transition: opacity .35s ease; }
-.stamp.clear .stamp-art canvas { opacity: 0; }
+.stamp-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .stamp-meta { margin-top: 16px; font: 500 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
 .stamp-title { margin-top: 4px; font: 600 clamp(18px, 1.9vw, 26px)/1.02 var(--display); letter-spacing: -0.03em; color: var(--ink); }
 @media (max-width: 980px) { .stamps { grid-template-columns: 1fr 1fr; row-gap: 28px; } }
@@ -842,10 +840,6 @@ body.cur .quotes-prev:not(:focus-visible), body.cur .quotes-next:not(:focus-visi
 .spot::backdrop { background: none; }
 .spot-shade { position: fixed; inset: 0; background: radial-gradient(70vmax circle at 50% 46%, rgba(31, 28, 28, .62), rgba(12, 9, 18, .95) 72%); opacity: 0; transition: opacity var(--modal-open-dur) ease; }
 .spot.is-open .spot-shade { opacity: 1; }
-/* The page behind, as a coarse dark print of itself (app.js): it steps coarser as the card opens. The shade then only darkens the edges. */
-.spot-pix { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; opacity: 0; transition: opacity var(--modal-close-dur) ease; }
-.spot.is-open.has-pix .spot-pix { opacity: 1; transition-duration: var(--modal-open-dur); }
-.spot.has-pix .spot-shade { background: radial-gradient(70vmax circle at 50% 46%, rgba(12, 9, 18, 0) 30%, rgba(12, 9, 18, .62) 78%); }
 /* One fixed size for every piece. The picture side is a square and the whole image is always shown: a soft, blurred copy of
    it fills whatever space is left around it, so nothing is cropped and there are no empty bands. A long story scrolls in its own side. */
 .spot-card { position: relative; width: var(--w); height: var(--h); display: grid; grid-template-columns: var(--h) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); background: var(--card); border-radius: var(--r); overflow: hidden; box-shadow: 0 0 140px -10px color-mix(in srgb, var(--ink) 55%, transparent), 0 40px 80px -40px rgba(0, 0, 0, .8); }

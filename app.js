@@ -681,56 +681,15 @@ if (heroWrap && !reduced) {
   set();
 }
 
-// Stamps: each 3D piece prints as an ordered-dither pixel image in one ink, and resolves into the render
-// when you hover or focus it. A click opens its story (see the spotlight below).
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function dither(canvas, img, cells, ink) {
-  const w = canvas.width, tmp = dither.tmp || (dither.tmp = document.createElement("canvas"));
-  tmp.width = tmp.height = cells;
-  const tctx = tmp.getContext("2d", { willReadFrequently: true });
-  tctx.drawImage(img, 0, 0, cells, cells);
-  const px = tctx.getImageData(0, 0, cells, cells).data, ctx = canvas.getContext("2d"), size = w / cells;
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16));
-  // Four opaque tones of one ink on paper: paper, light, mid, full. The Bayer matrix decides between neighbours.
-  const tone = (k) => `rgb(${Math.round(255 + (r - 255) * k)},${Math.round(255 + (g - 255) * k)},${Math.round(255 + (b - 255) * k)})`;
-  const tones = [tone(0.1), tone(0.36), tone(0.66), tone(1)];
-  ctx.fillStyle = tones[0];
-  ctx.fillRect(0, 0, w, w);
-  for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
-    const i = (y * cells + x) * 4, lum = (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) / 255;
-    const level = Math.min(3, Math.floor((1 - lum) * 3 + (BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16));
-    if (!level) continue;
-    ctx.fillStyle = tones[level];
-    ctx.fillRect(Math.round(x * size), Math.round(y * size), Math.ceil(size), Math.ceil(size));
-  }
-}
-// A stamp is clear (the full render) while it is hovered, focused, or the one at the front of the wheel.
+// Stamps: each piece shows as its full render. A stamp is marked clear while it is hovered, focused, or the one at
+// the front of the wheel. A click opens its story (see the spotlight below).
 function initStamp(stamp) {
-  const img = stamp.querySelector("img"), canvas = stamp.querySelector("canvas");
-  const ink = getComputedStyle(stamp).getPropertyValue("--ink").trim();
-  const STEPS = [48, 72, 144];
-  let timer = 0, shown = false;
+  let shown = false;
   const why = { hover: false, focus: false, front: false };
-  const draw = (cells) => { try { dither(canvas, img, cells, ink); } catch (e) { stamp.classList.add("clear"); } };
-  const ready = () => { if (!shown) draw(STEPS[0]); };
-  if (img.complete && img.naturalWidth) ready(); else img.addEventListener("load", ready, { once: true });
-  const set = (on) => {
-    clearTimeout(timer);
-    if (reduced) { stamp.classList.toggle("clear", on); return; }
-    if (on) {
-      // Sharpen in a couple of steps, then give way to the render.
-      draw(STEPS[1]);
-      timer = setTimeout(() => { draw(STEPS[2]); timer = setTimeout(() => stamp.classList.add("clear"), 90); }, 90);
-    } else {
-      stamp.classList.remove("clear");
-      draw(STEPS[1]);
-      timer = setTimeout(() => draw(STEPS[0]), 120);
-    }
-  };
   const mark = (key, on) => {
     why[key] = on;
     const now = why.hover || why.focus || why.front;
-    if (now !== shown) { shown = now; set(now); }
+    if (now !== shown) { shown = now; stamp.classList.toggle("clear", now); }
   };
   stamp.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") mark("hover", true); });
   stamp.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") mark("hover", false); });
@@ -802,142 +761,6 @@ if (spot && typeof spot.showModal === "function") {
     } else embedT = setTimeout(load, spot.open ? 60 : 180);   // as the card finishes opening
   };
 
-  // The page behind the card is shown as a coarse dark print of itself, in the same ordered dither as the stamps.
-  // There is no way to ask the browser for a picture of the page, so the part in view is painted from the page's
-  // own boxes: backgrounds, glows, pictures, canvases and words, each where the page put it. At the size of these
-  // cells that is all that can be told apart.
-  const SHADE = [[14, 11, 17], [36, 30, 31], [64, 55, 51], [104, 90, 83]];   // dark tones of the page's ink: it stays a dimmed backdrop
-  const paintView = (k) => {
-    const vw = innerWidth, vh = innerHeight, c = document.createElement("canvas"), x = c.getContext("2d");
-    c.width = Math.max(1, Math.round(vw * k)); c.height = Math.max(1, Math.round(vh * k));
-    x.scale(c.width / vw, c.height / vh);
-    x.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#f5ebe3";
-    x.fillRect(0, 0, vw, vh);
-    x.textBaseline = "alphabetic";
-    const range = document.createRange(), later = [];
-    const none = (col) => !col || col === "transparent" || /,\s*0\)$/.test(col);
-    const box = (r, rad) => { x.beginPath(); if (x.roundRect) x.roundRect(r.left, r.top, r.width, r.height, Math.min(rad, r.width / 2, r.height / 2)); else x.rect(r.left, r.top, r.width, r.height); };
-    const fit = (el, nw, nh, r, mode) => {
-      if (mode === "cover") { const f = Math.max(r.width / nw, r.height / nh), sw = r.width / f, sh = r.height / f; x.drawImage(el, (nw - sw) / 2, (nh - sh) / 2, sw, sh, r.left, r.top, r.width, r.height); }
-      else if (mode === "contain") { const f = Math.min(r.width / nw, r.height / nh), w = nw * f, h = nh * f; x.drawImage(el, r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h); }
-      else x.drawImage(el, r.left, r.top, r.width, r.height);
-    };
-    // Radial glows (the blue panels): each is drawn from its centre and first colour out to nothing.
-    const glows = (bg, r, rad) => {
-      const found = [...bg.matchAll(/radial-gradient\(([^,]*?)at ([\d.]+)% ([\d.]+)%, (rgba?\(([^)]*)\))/g)].reverse();
-      if (!found.length) return;
-      x.save(); box(r, rad); x.clip();
-      for (const m of found) {
-        const size = [...m[1].matchAll(/([\d.]+)(%|px)/g)].map((v, i) => v[2] === "px" ? +v[1] : (+v[1] / 100) * (i ? r.height : r.width));
-        const R = (size.length ? size.reduce((a, b) => a + b, 0) / size.length : Math.hypot(r.width, r.height)) * 0.72;
-        const cx = r.left + r.width * m[2] / 100, cy = r.top + r.height * m[3] / 100, rgb = m[5].split(",").slice(0, 3).join(",");
-        const g = x.createRadialGradient(cx, cy, 0, cx, cy, R);
-        g.addColorStop(0, m[4]); g.addColorStop(1, `rgba(${rgb}, 0)`);
-        x.fillStyle = g; x.fillRect(r.left, r.top, r.width, r.height);
-      }
-      x.restore();
-    };
-    const text = (n, cs) => {
-      x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      x.fillStyle = cs.color;
-      if ("letterSpacing" in x) x.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
-      const m = x.measureText("Hg"), asc = m.fontBoundingBoxAscent || m.actualBoundingBoxAscent, desc = m.fontBoundingBoxDescent || m.actualBoundingBoxDescent;
-      const upper = cs.textTransform === "uppercase";
-      for (const w of n.data.matchAll(/\S+/g)) {
-        range.setStart(n, w.index); range.setEnd(n, w.index + w[0].length);
-        const r = range.getBoundingClientRect();
-        if (r.width && r.bottom > 0 && r.top < vh) x.fillText(upper ? w[0].toUpperCase() : w[0], r.left, r.top + (r.height - asc - desc) / 2 + asc);
-      }
-    };
-    const walk = (el, alpha, top) => {
-      if (el === spot) return;
-      const cs = getComputedStyle(el);
-      if (cs.display === "none") return;
-      if (cs.position === "fixed" && !top) { later.push([el, alpha, parseInt(cs.zIndex, 10) || 0]); return; }   // the header: above the page
-      const a = alpha * parseFloat(cs.opacity);
-      if (!(a > 0.02)) return;
-      const r = el.getBoundingClientRect(), has = r.width > 0 && r.height > 0;
-      if (has && (r.bottom < -vh || r.top > 2 * vh || r.right < -vw || r.left > 2 * vw)) return;   // far off screen, with all it holds
-      const seen = has && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw && cs.visibility !== "hidden";
-      const rad = parseFloat(cs.borderTopLeftRadius) || 0, tag = el.localName;
-      x.globalAlpha = a;
-      if (seen) {
-        if (!none(cs.backgroundColor)) { x.fillStyle = cs.backgroundColor; box(r, rad); x.fill(); }
-        if (cs.backgroundImage.includes("radial-gradient")) glows(cs.backgroundImage, r, rad);
-        try {
-          if (tag === "img" && el.complete && el.naturalWidth) fit(el, el.naturalWidth, el.naturalHeight, r, cs.objectFit);
-          else if (tag === "video" && el.readyState >= 2) fit(el, el.videoWidth, el.videoHeight, r, cs.objectFit);
-          else if (tag === "canvas" && el.width && !el.matches("#stage")) x.drawImage(el, r.left, r.top, r.width, r.height);
-        } catch (e) { /* a picture that cannot be drawn is left out */ }
-      }
-      if (tag === "svg" || tag === "canvas" || tag === "img" || tag === "video") return;
-      const clip = has && cs.overflowX !== "visible";
-      if (clip) { x.save(); box(r, rad); x.clip(); }
-      for (const n of el.childNodes) {
-        if (n.nodeType === 1) walk(n, a);
-        else if (n.nodeType === 3 && seen && /\S/.test(n.data)) { x.globalAlpha = a; text(n, cs); }
-      }
-      if (clip) x.restore();
-    };
-    walk(document.body, 1, true);
-    later.sort((p, q) => p[2] - q[2]).forEach(([el, alpha]) => walk(el, alpha, true));
-    return c;
-  };
-  const backdrop = (() => {
-    const view = $(".spot-pix");
-    if (!view) return { open() {}, close() {} };
-    const out = view.getContext("2d"), work = document.createElement("canvas"), wx = work.getContext("2d", { willReadFrequently: true });
-    const hop = document.createElement("canvas"), hx = hop.getContext("2d");
-    let shot = null, timers = [];
-    const cells = () => (innerWidth < 700 ? [3, 6, 10] : [4, 8, 16]);   // px per cell: two steps, then where it rests
-    const stop = () => { timers.forEach(clearTimeout); timers = []; };
-    const print = (cell) => {
-      if (!shot) return;
-      const cols = Math.max(1, Math.round(innerWidth / cell)), rows = Math.max(1, Math.round(innerHeight / cell));
-      view.width = work.width = cols; view.height = work.height = rows;
-      // Down by halves, so each cell is the average of what it covers.
-      let src = shot, w = shot.width, h = shot.height;
-      hop.width = w; hop.height = h;
-      while (w > cols * 2) {
-        const nw = Math.max(cols, w >> 1), nh = Math.max(rows, h >> 1);
-        hx.drawImage(src, 0, 0, w, h, 0, 0, nw, nh);
-        src = hop; w = nw; h = nh;
-      }
-      wx.drawImage(src, 0, 0, w, h, 0, 0, cols, rows);
-      const img = wx.getImageData(0, 0, cols, rows), d = img.data;
-      for (let y = 0, p = 0; y < rows; y++) for (let xx = 0; xx < cols; xx++, p += 4) {
-        // The page is mostly pale, so the tones are spread over its light end: cream, card white and the pale stamps print apart.
-        const lum = Math.pow((d[p] * 0.3 + d[p + 1] * 0.59 + d[p + 2] * 0.11) / 255, 2.4);
-        const t = SHADE[Math.min(3, Math.floor(lum * 3 + (BAYER[(y & 3) * 4 + (xx & 3)] + 0.5) / 16))];
-        d[p] = t[0]; d[p + 1] = t[1]; d[p + 2] = t[2]; d[p + 3] = 255;
-      }
-      out.putImageData(img, 0, 0);
-    };
-    const take = () => {
-      try { shot = paintView(2 / cells()[0]); } catch (e) { shot = null; }
-      spot.classList.toggle("has-pix", !!shot);
-      return shot;
-    };
-    let resizeT = 0;
-    window.addEventListener("resize", () => { if (!spot.open) return; clearTimeout(resizeT); resizeT = setTimeout(() => { if (spot.open && take()) print(cells()[2]); }, 150); });
-    return {
-      open() {
-        stop();
-        if (!take()) return;
-        const c = cells();
-        if (reduced) { print(c[2]); return; }
-        print(c[0]);
-        timers.push(setTimeout(() => print(c[1]), 80), setTimeout(() => print(c[2]), 160));
-      },
-      close() {
-        stop();
-        if (!shot || reduced) return;
-        const c = cells();
-        print(c[1]);
-        timers.push(setTimeout(() => print(c[0]), closeMs / 2));
-      },
-    };
-  })();
   const fill = (i) => {
     index = (i + stamps.length) % stamps.length;
     const s = stamps[index], q = (sel) => s.querySelector(sel);
@@ -984,7 +807,6 @@ if (spot && typeof spot.showModal === "function") {
     clearTimeout(closing);
     opener = from;
     fill(i);
-    backdrop.open();
     if (!spot.open) spot.showModal();
     document.documentElement.classList.add("spot-open");
     card.classList.remove("is-closing");
@@ -996,7 +818,6 @@ if (spot && typeof spot.showModal === "function") {
     card.classList.remove("is-open");
     card.classList.add("is-closing");
     spot.classList.remove("is-open");
-    backdrop.close();
     clearEmbed();
     closing = setTimeout(() => {
       card.classList.remove("is-closing");
@@ -1022,7 +843,7 @@ if (spot && typeof spot.showModal === "function") {
 // Art wheel: the stamps sit on the rim of a big wheel whose centre is far below the section, so the one at the
 // front is upright and its neighbours lean away and drop, as cards do on hugeinc.com. Drag it, use the arrows, or
 // press a neighbour to bring it round; press the front one to open its story. The four stamps are repeated once
-// so the wheel has no end. The front stamp is shown as the full render, the others as dithered prints.
+// so the wheel has no end. Every stamp is shown as the full render.
 {
   const wheel = document.querySelector(".wheel");
   const list = wheel && wheel.querySelector(".stamps");
