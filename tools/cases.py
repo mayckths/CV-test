@@ -19,7 +19,7 @@ How a page moves from draft to published
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STAMP = "20261227e"                      # version stamp for styles.css; keep it in step with the pages
+STAMP = "20261227f"                      # version stamp for styles.css; keep it in step with the pages
 HOME = "../next.html"                    # the page the case pages return to
 FILL = re.compile(r"\[\[FILL:\s*(.*?)\s*(?:\|\s*(.*?)\s*)?\]\]", re.S)
 
@@ -33,11 +33,11 @@ CASES = [
         "slug": "componetizer", "draft": True,
         "eyebrow": "Novo Platform · Lead Product Designer · 2026",
         "title": "The Componetizer took design cycles from a month to a week",
-        "tags": "Claude skill · Figma · Design system",
-        "summary": "A Claude skill I built that brings any Figma screen fully onto the design system without changing how it looks.",
+        "tags": "Figma plugin · Claude skill · Design system",
+        "summary": "A Figma plugin I built that works with a Claude skill to bring any Figma screen fully onto the design system without changing how it looks.",
         "overview": [
             ("Problem", "Screens pasted in from code, imported from another tool, built in a hurry or inherited from an older design system look fine but are off-system underneath. Fixing one by hand takes hundreds of small edits, so it does not get done."),
-            ("My role", "I designed and built the skill."),
+            ("My role", "I designed and built the plugin and the skill behind it."),
             ("Team and timeline", F("team and timeline", '"built on my own over 6 weeks, tested with 3 designers"')),
             ("Platforms", "Figma, through its official plugin API. It works in any file that has the design system library enabled."),
             ("Outcome", "Design cycles went from a month to a week."),
@@ -62,7 +62,7 @@ CASES = [
             ("decisions", None, [
                 {"title": "Visual parity is the first rule", "rows": [
                     ("Why", "A tool that fixes a file by quietly changing how it looks will not be trusted, and nobody will run it."),
-                    ("How it is checked", "It takes a screenshot before and after and compares them."),
+                    ("How it is checked", "It takes a screenshot before and after and makes sure the screen looks the same once the design system is applied."),
                     ("What I rejected", "Forcing a near match, inventing a value, and editing copy."),
                     ("What changed", "If a swap would change anything visible, it does not swap. It binds styles and tokens in place and flags the element for a person. Tokenized in place counts as finished.")]},
                 {"title": "Every edit happens inside Figma, through the official plugin API", "rows": [
@@ -75,7 +75,7 @@ CASES = [
                     ("What changed", "It ends by reporting the numbers: text styles bound, colours bound, raw fills remaining, raw buttons remaining, unflagged raw icons, and whether the screenshots match. Anything left for a person to decide is listed.")]},
             ]),
             ("AI in the workflow", None,
-             ["The Componetizer is a custom Claude skill. Claude drives Figma through the plugin API, one phase at a time.",
+             ["The Componetizer is a Figma plugin that works with a custom Claude skill. Claude drives Figma through the plugin API, one phase at a time.",
               F("which AI tools you used to build it, and what you wrote or corrected by hand", '"Claude Code wrote the first pass of the matching rules. I rewrote the parity check and the icon mapping by hand."')]),
             ("Constraints and trade-offs", "What it does not do",
              ["It does not generate designs. It conforms screens that already exist.",
