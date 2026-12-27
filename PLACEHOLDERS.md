@@ -3,15 +3,32 @@
 Everything still missing from the case pages, by page. Written by `tools/cases.py`; do not edit by hand.
 Send the answers in any form. A page is published once all its required items are filled.
 
-## AI-assisted UI kit
+## Design System Componetizer
 
-Page: `drafts/assistant-ui-kit.html (draft, not linked)`. 2 required, 10 optional.
+Page: `drafts/componetizer.html (draft, not linked)`. 5 required, 3 optional.
+
+**Required**
+
+- Team and timeline. Shape of the answer: "built on my own over 6 weeks, tested with 3 designers"
+- Which AI tools you used to build it, and what you wrote or corrected by hand. Shape of the answer: "Claude Code wrote the first pass of the matching rules. I rewrote the parity check and the icon mapping by hand."
+- How the month-to-week change was measured. Shape of the answer: "which projects, and how long each took before and after"
+- A limitation, or something that did not work, and what you would change. Shape of the answer: "two or three sentences in your own words"
+- A before and after pair of one conformed screen, and the audit report from a run. Shape of the answer: "two screenshots side by side plus the list of numbers it printed"
+
+**Optional**
+
+- The approaches you ruled out. Shape of the answer: "a standalone plugin with fixed rules, or exporting frames to code and back"
+- Who else worked on it or tested it, by role. Shape of the answer: "Tested with 3 product designers. Library keys from the design system team."
+- A short recording of a run, or a public link. Shape of the answer: "a 40-second screen recording"
+
+## Novo AI assistant
+
+Page: `drafts/ai-assistant.html (draft, not linked)`. 1 required, 11 optional.
 
 On hold: It describes unreleased Novo work. It stays a draft until Novo clears the details, even when every blank is filled.
 
 **Required**
 
-- How the month-to-week change was measured. Shape of the answer: "which projects, and how long each took before and after"
 - What you would change, in your own words. Shape of the answer: "one or two sentences"
 
 **Optional**
@@ -23,6 +40,7 @@ On hold: It describes unreleased Novo work. It stays a draft until Novo clears t
 - Any validation with users. Shape of the answer: "N customers tried the prototype"
 - Any testing with users. Shape of the answer: "N usability sessions on the AutoPay flow"
 - What you changed by hand in the code. Shape of the answer: "I rewrote the composer spacing and the history list by hand"
+- Results after launch. Shape of the answer: "adoption, questions answered, support contacts avoided"
 - Colleagues to credit by name and role, if they agree. Shape of the answer: "Handoff review: A (design engineer). Escalation rules: B (support lead)."
 - Full screens from the Figma playground, exported as images. Shape of the answer: "three or four PNG exports: a conversation on web, the same on Android, an AutoPay flow"
 - A demo recording or a public link. Shape of the answer: "a 40-second recording of a screen being built from the spec"

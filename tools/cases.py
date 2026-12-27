@@ -19,7 +19,7 @@ How a page moves from draft to published
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STAMP = "20261227d"                      # version stamp for styles.css; keep it in step with the pages
+STAMP = "20261227e"                      # version stamp for styles.css; keep it in step with the pages
 HOME = "../next.html"                    # the page the case pages return to
 FILL = re.compile(r"\[\[FILL:\s*(.*?)\s*(?:\|\s*(.*?)\s*)?\]\]", re.S)
 
@@ -30,22 +30,92 @@ DECISION_SHAPE = "what you decided; why; how you validated it; what you rejected
 
 CASES = [
     {
-        "slug": "assistant-ui-kit", "draft": True,
+        "slug": "componetizer", "draft": True,
+        "eyebrow": "Novo Platform · Lead Product Designer · 2026",
+        "title": "The Componetizer took design cycles from a month to a week",
+        "tags": "Claude skill · Figma · Design system",
+        "summary": "A Claude skill I built that brings any Figma screen fully onto the design system without changing how it looks.",
+        "overview": [
+            ("Problem", "Screens pasted in from code, imported from another tool, built in a hurry or inherited from an older design system look fine but are off-system underneath. Fixing one by hand takes hundreds of small edits, so it does not get done."),
+            ("My role", "I designed and built the skill."),
+            ("Team and timeline", F("team and timeline", '"built on my own over 6 weeks, tested with 3 designers"')),
+            ("Platforms", "Figma, through its official plugin API. It works in any file that has the design system library enabled."),
+            ("Outcome", "Design cycles went from a month to a week."),
+        ],
+        "cover": '<div class="cp-cover case-media bleed" style="--frame:#ffffff"><img src="../assets/componetizer.webp" alt="Componetizer plugin panel next to a Figma frame being audited against the design system" width="1200" height="957" /></div>',
+        "sections": [
+            ("Context", "Design systems only pay off for the files that use them",
+             ["Every design team ships two kinds of Figma files. Some are on-system: every text layer uses a shared style, every colour is a bound variable, every button and input is a real component.",
+              "The rest look the same but are built from hard-coded hex values, detached components, arbitrary font sizes and styles from older versions of the system. They cannot be themed or audited, they break when the system updates, and they slow down handoff to engineering.",
+              "Bringing one back is tedious, invisible work: rebind this text style, swap that button, re-point this colour, on every frame. So the debt grows."]),
+            ("table", "It reads every layer and brings it onto the current system",
+             {"label": "What it does", "head": ["Layer", "What the Componetizer does"], "rows": [
+                 ["Text", "Binds each text layer to the matching shared text style, by size and weight."],
+                 ["Colour", "Rebinds every raw hex fill, stroke and text colour to the right colour variable."],
+                 ["Buttons", "Swaps raw or legacy button frames for real button components, keeping the label, icons, state, size and width."],
+                 ["Inputs and forms", "Replaces hand-drawn fields with the system's text fields, amount fields, text areas, selectors, checkboxes and radios."],
+                 ["Icons", "Swaps raw or legacy glyphs for the library's icons, keeping colour and size."],
+                 ["Dividers", "Replaces stray 1 px rectangles with the divider component."],
+                 ["Corner radius", "Binds raw radii to the radius scale."],
+                 ["Structure", "Renames auto-named layers by role and repairs broken layout scaffolding."]],
+              "notes": ["It sorts every layer by where it came from (raw, an older design system or the current one) and remaps the older ones forward."]}),
+            ("decisions", None, [
+                {"title": "Visual parity is the first rule", "rows": [
+                    ("Why", "A tool that fixes a file by quietly changing how it looks will not be trusted, and nobody will run it."),
+                    ("How it is checked", "It takes a screenshot before and after and compares them."),
+                    ("What I rejected", "Forcing a near match, inventing a value, and editing copy."),
+                    ("What changed", "If a swap would change anything visible, it does not swap. It binds styles and tokens in place and flags the element for a person. Tokenized in place counts as finished.")]},
+                {"title": "Every edit happens inside Figma, through the official plugin API", "rows": [
+                    ("Why", "Edits are native, as if a fast and thorough designer made them. No code is touched and no files are exported."),
+                    ("How it works", "It imports styles, variables and components by their published library key, so it works in any file with the library enabled, not in one project only."),
+                    ("What I rejected", F("the approaches you ruled out", '"a standalone plugin with fixed rules, or exporting frames to code and back"', optional=True))]},
+                {"title": "Work in phases and finish with an audit", "rows": [
+                    ("Why", "So nothing happens blind, and so it never says done before the file is."),
+                    ("How it works", "One phase at a time: text, colour, surfaces, components, icons, dividers, with a screenshot check after each."),
+                    ("What changed", "It ends by reporting the numbers: text styles bound, colours bound, raw fills remaining, raw buttons remaining, unflagged raw icons, and whether the screenshots match. Anything left for a person to decide is listed.")]},
+            ]),
+            ("AI in the workflow", None,
+             ["The Componetizer is a custom Claude skill. Claude drives Figma through the plugin API, one phase at a time.",
+              F("which AI tools you used to build it, and what you wrote or corrected by hand", '"Claude Code wrote the first pass of the matching rules. I rewrote the parity check and the icon mapping by hand."')]),
+            ("Constraints and trade-offs", "What it does not do",
+             ["It does not generate designs. It conforms screens that already exist.",
+              "It does not redesign. It will not improve a layout or rewrite copy.",
+              "It is only as good as the design system it points at. If a style or component does not exist in the library, it flags the gap instead of faking it, which also shows where the system has holes."]),
+            ("results", "Design cycles went from a month to a week",
+             {"figures": [("1 mo → 1 wk", "design cycle"), ("36", "screens conformed in one session"), ("~1,600", "text layers restyled and recoloured"), ("129", "legacy icons swapped")],
+              "notes": ["The three counts come from one recent run, with no manual edits and visual parity confirmed by screenshot.",
+                        F("how the month-to-week change was measured", '"which projects, and how long each took before and after"')]}),
+            ("What I learned", None, [F("a limitation, or something that did not work, and what you would change", '"two or three sentences in your own words"')]),
+            ("Credits", None, [F("who else worked on it or tested it, by role", '"Tested with 3 product designers. Library keys from the design system team."', optional=True)]),
+            ("Proof", None,
+             [F("a before and after pair of one conformed screen, and the audit report from a run", '"two screenshots side by side plus the list of numbers it printed"'),
+              F("a short recording of a run, or a public link", '"a 40-second screen recording"', optional=True)]),
+        ],
+    },
+    {
+        "slug": "ai-assistant", "draft": True,
         "hold": "It describes unreleased Novo work. It stays a draft until Novo clears the details, even when every blank is filled.",
         "eyebrow": "Novo Platform · Lead Product Designer · 2026",
-        "title": "An AI-assisted UI kit that took design cycles from a month to a week",
-        "tags": "UI kit · Claude Code · Figma tokens",
-        "summary": "The UI kit I built for Novo's AI assistant on top of the Novo design system, and the AI workflow around it.",
+        "title": "Novo's AI assistant, rebuilt as one product on one UI kit (in progress)",
+        "tags": "In progress · Conversational AI · UI kit · Claude Code",
+        "summary": "The next version of Novo's in-app AI assistant, in progress, and the UI kit I built for it on top of the Novo design system.",
         "overview": [
             ("Problem", "Novo's AI assistant was effectively two products. Each chat element was built once for web and once for Android, with no shared kit, so the two were kept in step by hand."),
             ("My role", "Design owner, responsible for the project. I built the kit, and the code prototype with Claude Code."),
             ("Team", "A developer partner who reviewed the kit for handoff, the people who own support escalation, the engineers building the AutoPay flows and a reviewer for disputes. " + F("team size and job titles", '"me, 1 design engineer, 2 Android engineers, 1 support lead"', optional=True)),
             ("Timeline", "Prototype: 22 October to 3 November 2026. Kit checked 1:1 as a Claude artifact by 6 November. In-chat services: 17 to 24 November. " + F("when the Figma kit was started and the total duration", '"started in September, 10 weeks in all"', optional=True)),
             ("Platforms", "Desktop web (React) and Android (Compose Multiplatform)."),
-            ("Outcome", "A web and an Android prototype built from one kit. Design cycles went from a month to a week."),
+            ("Outcome", "A web and an Android prototype built from one kit. The assistant has not launched yet."),
         ],
-        "cover": '<div class="cp-cover case-media bleed" style="--frame:#ffffff"><img src="../assets/componetizer.webp" alt="Componetizer plugin panel next to a Figma frame being audited against the design system" width="1200" height="957" /></div>',
+        "cover": "",
         "sections": [
+            ("figures", "Chat components, each in every state it can take",
+             {"figs": [
+                 {"src": "../assets/kit/start-screen.webp", "w": 565, "h": 1028, "alt": "Assistant start screen with a greeting, three suggested questions, a summary of today's updates and an ongoing support card", "caption": "The start screen on web, built from kit components by a single spec."},
+                 {"src": "../assets/kit/message-types.webp", "w": 892, "h": 1175, "alt": "Six assistant messages showing plain text, a markdown table, links, choice chips and a dropdown", "caption": "What an assistant message can hold: text, tables, links, chips and a dropdown."},
+                 {"src": "../assets/kit/dispute-tracker.webp", "w": 1065, "h": 634, "wide": True, "alt": "Dispute tracker card in five states: in progress, ready, under review, accepted and denied", "caption": "The dispute tracker in its five states."},
+                 {"src": "../assets/kit/autopay-card.webp", "w": 1268, "h": 268, "wide": True, "alt": "AutoPay authorization card in three states: review, completed and rejected", "caption": "The AutoPay authorization card: review, completed and rejected."}],
+              "notes": ["These are rendered from the kit itself, as it lives in a Claude artifact. Every name and amount is sample data."]}),
             ("Context", "The assistant was two products, kept in step by hand",
              ["Pills, bubbles, badges, history rows and the composer were each built per platform. Nothing was shared, so the two versions drifted apart.",
               "On Android the assistant was an \"Ask AI\" tab with its own logo, blue chips, a boxed input under a long disclaimer and a three-dot typing indicator. On desktop the greeting used a typeface the design system does not allow.",
@@ -57,13 +127,6 @@ CASES = [
               "Tokens come in four layers: primitives (colour ramps and opacity tints), the design system's semantic roles, each design system component's own variables, and the chatbot's own tokens. That is 572 Figma variables in one light theme.",
               "The kit's readme lists 46 chat-specific components in 9 groups, 25 primitives inherited from the design system and 23 icons.",
               F("how many designers and engineers use the kit", '"N designers and N engineers"', optional=True)]),
-            ("figures", "Chat components, each in every state it can take",
-             {"figs": [
-                 {"src": "../assets/kit/start-screen.webp", "w": 565, "h": 1028, "alt": "Assistant start screen with a greeting, three suggested questions, a summary of today's updates and an ongoing support card", "caption": "The start screen on web, built from kit components by a single spec."},
-                 {"src": "../assets/kit/message-types.webp", "w": 892, "h": 1175, "alt": "Six assistant messages showing plain text, a markdown table, links, choice chips and a dropdown", "caption": "What an assistant message can hold: text, tables, links, chips and a dropdown."},
-                 {"src": "../assets/kit/dispute-tracker.webp", "w": 1065, "h": 634, "wide": True, "alt": "Dispute tracker card in five states: in progress, ready, under review, accepted and denied", "caption": "The dispute tracker in its five states."},
-                 {"src": "../assets/kit/autopay-card.webp", "w": 1268, "h": 268, "wide": True, "alt": "AutoPay authorization card in three states: review, completed and rejected", "caption": "The AutoPay authorization card: review, completed and rejected."}],
-              "notes": ["These are rendered from the kit itself, as it lives in a Claude artifact. Every name and amount is sample data."]}),
             ("decisions", None, [
                 {"title": "One kit on top of the Novo design system, with no parallel custom components", "rows": [
                     ("Why", "So desktop and mobile read as one product, and to stop building each element once per platform."),
@@ -87,18 +150,17 @@ CASES = [
               "Claude artifacts hold the kit as a React bundle with its tokens and a screen composer. The review deck and the one-pager were made the same way.",
               "A generator script produced four candidates for the thinking animation. One is in the prototype.",
               "By hand: I built the trigger, enter and entry-point sections myself, drafted the de-escalation components, and corrected the agent bubble styling, the status component and the support model. Publishing the kit library stays with me.",
-              "The Design System Componetizer is a custom Claude skill I built. It builds Claude artifacts and Figma frames and ships GitHub pull requests.",
               F("what you changed by hand in the code", '"I rewrote the composer spacing and the history list by hand"', optional=True)]),
             ("Constraints and trade-offs", None,
              ["Trust: escalation does not always reach a person, so the copy cannot imply a live agent. AutoPay consent needs a checkbox before agreeing. The composer carries a hint not to share sensitive information.",
               "Engineering: the prototype runs on a mock backend. There is no way to regenerate an answer yet, so \"Try again\" shows the question twice.",
               "Time: disputes and AutoPay come first, with graceful transitions later.",
               "Given up for now: summary cards, support cards and attachments on mobile, an AutoPay status, and tabbed chats."]),
-            ("results", "Design cycles went from a month to a week",
-             {"figures": [("1 mo → 1 wk", "design cycle")],
+            ("results", "Not launched yet, so there are no results to show",
+             {"figures": [],
               "notes": ["The web and Android prototypes were built between 22 October and 3 November 2026.",
                         "The assistant has not launched and nothing is instrumented yet, so there are no usage numbers to show.",
-                        F("how the month-to-week change was measured", '"which projects, and how long each took before and after"')]}),
+                        F("results after launch", '"adoption, questions answered, support contacts avoided"', optional=True)]}),
             ("What I learned", None,
              ["The Claude artifact drifted from the Figma kit until a 1:1 check caught it.",
               "Extraction from Figma missed hidden layers and nested overrides, and the dropdown had to be authored by hand.",
@@ -224,7 +286,13 @@ def section(label, head, body, draft, n):
                 html.escape(t["caption"]), "".join("<th>%s</th>" % html.escape(h) for h in t["head"]),
                 "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % html.escape(c) for c in r) for r in t["rows"]), html.escape(t["foot"]))
         notes = "".join(para(x, draft) for x in body.get("notes", []))
-        return '<section class="cp-sec" aria-labelledby="s%d"><p class="cp-label">Results</p><h2 id="s%d">%s</h2><dl class="cp-results">%s</dl>%s%s</section>' % (n, n, html.escape(head), figs, table, notes)
+        figs = '<dl class="cp-results">%s</dl>' % figs if figs else ""
+        return '<section class="cp-sec" aria-labelledby="s%d"><p class="cp-label">Results</p><h2 id="s%d">%s</h2>%s%s%s</section>' % (n, n, html.escape(head), figs, table, notes)
+    if label == "table":
+        rows = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % html.escape(c) for c in r) for r in body["rows"])
+        notes = "".join(para(x, draft) for x in body.get("notes", []))
+        return '<section class="cp-sec" aria-labelledby="s%d"><p class="cp-label">%s</p><h2 id="s%d">%s</h2><div class="cp-table-wrap"><table class="cp-table text"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>%s</section>' % (
+            n, html.escape(body["label"]), n, html.escape(head), "".join("<th>%s</th>" % html.escape(h) for h in body["head"]), rows, notes)
     if label == "figures":
         figs = "".join('<figure%s><img src="%s" alt="%s" width="%d" height="%d" loading="lazy" /><figcaption>%s</figcaption></figure>' % (
             ' class="wide"' if f.get("wide") else "", f["src"], html.escape(f["alt"], quote=True), f["w"], f["h"], html.escape(f["caption"])) for f in body["figs"])
@@ -303,7 +371,7 @@ def text_of(c):
             parts += [x] if isinstance(x, str) else [v for _, v in x["rows"]]
     return "\n".join(parts)
 
-SHORT = {"assistant-ui-kit": "AI-assisted UI kit", "first-time-experience": "First-time experience", "logitech-g": "Logitech G audio mixer"}
+SHORT = {"componetizer": "Design System Componetizer", "ai-assistant": "Novo AI assistant", "first-time-experience": "First-time experience", "logitech-g": "Logitech G audio mixer"}
 
 def cap(s):
     return s[:1].upper() + s[1:]

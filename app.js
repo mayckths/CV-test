@@ -91,10 +91,10 @@ const ANSWERS_FOLIO = [
       <p>I'm a Lead Product Designer at Novo, with 10+ years in product design across fintech, SaaS, agencies and consumer tech. I work in three areas: AI-assisted design systems, AI product design and fintech, on web and mobile.</p>
       <div class="a-stats">
         <div><b>+50%</b><span>activation rate in the first month at Novo</span></div>
-        <div><b>1 mo → 1 wk</b><span>design cycle with an AI-assisted UI kit</span></div>
+        <div><b>1 mo → 1 wk</b><span>design cycle with the Design System Componetizer</span></div>
         <div><b>200+</b><span>components migrated to Figma for Google</span></div>
       </div>
-      <p>Start with the <a href="#ui-kit">AI-assisted UI kit</a> or the <a href="#onboarding">first-time experience</a>.</p>`,
+      <p>Start with the <a href="#componetizer">Design System Componetizer</a> or the <a href="#onboarding">first-time experience</a>.</p>`,
   },
   {
     id: "ai",
@@ -102,10 +102,9 @@ const ANSWERS_FOLIO = [
     keys: ["ai", "llm", "agent", "assistant", "chat", "claude", "conversational", "model", "prompt", "componetizer"],
     html: `
       <ul class="a-list">
-        <li><a href="#ui-kit">AI-assisted UI kit</a>: the kit for Novo's AI assistant, built on top of the Novo design system. It connects the web app, Claude Code and Figma tokens, so design and code stay in sync.</li>
-        <li><a href="#componetizer">Design System Componetizer</a>: a custom Claude skill that builds Claude artifacts and Figma frames and ships GitHub pull requests.</li>
+        <li><a href="#componetizer">Design System Componetizer</a>: a Claude skill I built that brings any Figma screen fully onto the design system without changing how it looks.</li>
+        <li><a href="#ai-assistant">Novo AI assistant</a> (in progress): I am designing the next version and built its UI kit on top of the Novo design system. It has not launched.</li>
         <li>The design team's AI strategy at Novo. Design cycles went from a month to a week.</li>
-        <li>In progress: I'm designing the next version of <a href="#ai-assistant">Novo's in-app AI assistant</a>. It has not launched.</li>
       </ul>`,
   },
   {
@@ -118,7 +117,7 @@ const ANSWERS_FOLIO = [
         <tbody>
           <tr><td><a href="#onboarding">First-time experience</a></td><td>Activation rate, first month</td><td>+50%</td></tr>
           <tr><td><a href="#onboarding">Launchpad rollout test</a></td><td>$1,000 funding rate, against control</td><td>+58%</td></tr>
-          <tr><td><a href="#ui-kit">AI-assisted UI kit</a></td><td>Design cycle</td><td>1 mo → 1 wk</td></tr>
+          <tr><td><a href="#componetizer">Design System Componetizer</a></td><td>Design cycle</td><td>1 mo → 1 wk</td></tr>
           <tr><td><a href="#sumux">Google sumUX</a></td><td>Components migrated to Figma</td><td>200+</td></tr>
           <tr><td><a href="#sumux">Google sumUX</a></td><td>Design systems migrated</td><td>4+</td></tr>
         </tbody>
