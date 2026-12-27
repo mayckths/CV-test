@@ -1109,7 +1109,8 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
   const again = document.querySelector(".askmark-frame .am-replay");
   const cardList = stack ? [...stack.children] : [];
   const BUSY = "a, button, summary, label, video[controls], [role=button]";
-  const OFF = { state: "off" }, DOT = { state: "dot" }, LINK = { state: "link" };
+  const OFF = { state: "off" }, DOT = { state: "dot" }, LINK = { state: "link" }, MOTE = { state: "mote" };
+  const foot = document.querySelector(".foot.panel"), footSlot = document.getElementById("m-foot");
   let x = 0, y = 0, queued = 0, seen = false, zone = OFF, idle = 0, touched = false;
 
   // The next card's own place in the page, worked out from the cards' heights because a stuck card reports where it is held.
@@ -1131,6 +1132,8 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
     const tile = t.closest(".tile"), site = tile && tile.querySelector("a.link[href^='http']");
     if (site) return opens(site);                                                             // the whole tile, picture and text
     if (again && t.closest(".askmark-frame")) return says("Replay", () => again.click(), true);
+    // The footer, once its particles are running: the dot becomes one of them (see drift below). Links stay exact.
+    if (foot && footSlot && footSlot.classList.contains("live") && foot.contains(t) && (t === footSlot || !t.closest(BUSY))) return MOTE;
     if (t.closest(BUSY)) return LINK;
     if (heroEl && heroEl.contains(t)) return heroEl.classList.contains("on-rock") ? says("Grow") : DOT;
     const card = t.closest(".stack > .case");
@@ -1194,13 +1197,33 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
     slider.addEventListener("slide", relens);                       // the row is being dragged
     slider.addEventListener("load", relens, true);                  // a colour file that arrives while the lens is open
   }
-  const put = () => { queued = 0; tip.style.transform = `translate(${x}px, ${y}px)`; if (lensOn) pane.style.transform = `translate(${(-x).toFixed(1)}px, ${(-y).toFixed(1)}px)`; };
+  // In the footer the dot is a mote among the pyramids' motes. It no longer sits on the pointer: it trails the hand
+  // as they do, as if through liquid, circles it slowly, and the pyramids draw it towards them, more the nearer it
+  // is. Leaving the footer, or reaching a link, it comes back to the pointer.
+  let moting = 0, mx = 0, my = 0, sx = 0, sy = 0, mlast = 0;
+  const drift = (now) => {
+    const dt = Math.min(0.05, (now - mlast) / 1000), on = zone.state === "mote"; mlast = now;
+    let gx = x, gy = y;
+    if (on && !reduced) {
+      const slow = 1 - Math.exp(-dt * 2.2); sx += (x - sx) * slow; sy += (y - sy) * slow;
+      const r = footSlot.getBoundingClientRect(), dx = r.left + r.width / 2 - x, dy = r.top + r.height * 0.56 - y;
+      const near = Math.max(0, 1 - Math.hypot(dx, dy) / (r.width * 1.2)), t = now / 1000, loop = 7 + 15 * near;
+      gx = x * 0.4 + sx * 0.6 + dx * near * near * 0.7 + Math.sin(t * 0.9) * loop;
+      gy = y * 0.4 + sy * 0.6 + dy * near * near * 0.7 + Math.cos(t * 0.75) * loop * 0.8;
+    }
+    const k = 1 - Math.exp(-dt * (on ? 6 : 16));
+    mx += (gx - mx) * k; my += (gy - my) * k;
+    if (on || Math.hypot(gx - mx, gy - my) > 0.4) { tip.style.transform = `translate(${mx.toFixed(1)}px, ${my.toFixed(1)}px)`; moting = requestAnimationFrame(drift); }
+    else { moting = 0; put(); }
+  };
+  const put = () => { queued = 0; if (moting) return; tip.style.transform = `translate(${x}px, ${y}px)`; if (lensOn) pane.style.transform = `translate(${(-x).toFixed(1)}px, ${(-y).toFixed(1)}px)`; };
   const show = (z) => {
     zone = z;
     tip.dataset.state = z.state;
     if (z.way) tip.dataset.way = z.way;
     if (z.word) word.textContent = z.word;
     lens(z.state === "lens"); if (lensOn) put();
+    if (z.state === "mote" && !moting) { mx = sx = x; my = sy = y; mlast = performance.now(); moting = requestAnimationFrame(drift); }
   };
   document.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;

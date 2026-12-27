@@ -772,8 +772,12 @@ body.cur-on, body.cur-on.cur-top :not(input, textarea, select), body.cur-on.cur-
 body.cur-on.cur-top dialog::backdrop { cursor: none; }
 body.cur-on.cur-flat dialog { cursor: auto; }   /* no popover in this browser: the circle cannot sit above a dialog, so the dialog keeps the system cursor */
 .page-cursor { position: fixed; inset: 0 auto auto 0; z-index: 50; width: 0; height: 0; margin: 0; border: 0; padding: 0; overflow: visible; background: none; pointer-events: none; will-change: transform; }
-.page-cursor > div { --d: 12px; position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; overflow: hidden; background: var(--ink); color: var(--bg); box-shadow: 0 0 0 1.5px rgba(255, 250, 245, .6), 0 10px 26px -10px rgba(31, 28, 28, .6); transition: width .36s cubic-bezier(.2, .7, .2, 1), height .36s cubic-bezier(.2, .7, .2, 1), margin .36s cubic-bezier(.2, .7, .2, 1), opacity .18s ease; }
+.page-cursor > div { --d: 12px; position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; overflow: hidden; background: var(--ink); color: var(--bg); box-shadow: 0 0 0 1.5px rgba(255, 250, 245, .6), 0 10px 26px -10px rgba(31, 28, 28, .6); transition: width .36s cubic-bezier(.2, .7, .2, 1), height .36s cubic-bezier(.2, .7, .2, 1), margin .36s cubic-bezier(.2, .7, .2, 1), opacity .18s ease, background-color .3s ease, box-shadow .3s ease; }
 .page-cursor[data-state="off"] > div { opacity: 0; }
+/* In the footer the dot is one of the pyramids' motes: their blue, their soft edge, no ring, and it drifts with them (app.js). */
+.page-cursor > div::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, #2f4680 40%, rgba(47, 70, 128, 0)); opacity: 0; transition: opacity .3s ease; }
+.page-cursor[data-state="mote"] > div { --d: 11px; background-color: transparent; box-shadow: none; }
+.page-cursor[data-state="mote"] > div::after { opacity: 1; }
 .page-cursor[data-state="link"] > div { --d: 22px; }
 .page-cursor[data-state="on"] > div { --d: 64px; }
 .page-cursor[data-state="lens"] > div { --d: 152px; }
