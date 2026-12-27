@@ -5,7 +5,7 @@ Send the answers in any form. A page is published once all its required items ar
 
 ## AI-assisted UI kit
 
-Page: `drafts/assistant-ui-kit.html (draft, not linked)`. 3 required, 9 optional.
+Page: `drafts/assistant-ui-kit.html (draft, not linked)`. 2 required, 10 optional.
 
 On hold: It describes unreleased Novo work. It stays a draft until Novo clears the details, even when every blank is filled.
 
@@ -13,7 +13,6 @@ On hold: It describes unreleased Novo work. It stays a draft until Novo clears t
 
 - How the month-to-week change was measured. Shape of the answer: "which projects, and how long each took before and after"
 - What you would change, in your own words. Shape of the answer: "one or two sentences"
-- Which of these Novo clears to show: the kit artifact, the Figma kit, the conversation tests, the flow rules table, the thinking animation, web and mobile screenshots. Shape of the answer: "the token diagram, four kit screenshots and the thinking animation"
 
 **Optional**
 
@@ -25,6 +24,7 @@ On hold: It describes unreleased Novo work. It stays a draft until Novo clears t
 - Any testing with users. Shape of the answer: "N usability sessions on the AutoPay flow"
 - What you changed by hand in the code. Shape of the answer: "I rewrote the composer spacing and the history list by hand"
 - Colleagues to credit by name and role, if they agree. Shape of the answer: "Handoff review: A (design engineer). Escalation rules: B (support lead)."
+- Full screens from the Figma playground, exported as images. Shape of the answer: "three or four PNG exports: a conversation on web, the same on Android, an AutoPay flow"
 - A demo recording or a public link. Shape of the answer: "a 40-second recording of a screen being built from the spec"
 
 ## First-time experience

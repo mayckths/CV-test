@@ -19,7 +19,7 @@ How a page moves from draft to published
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STAMP = "20261227c"                      # version stamp for styles.css; keep it in step with the pages
+STAMP = "20261227d"                      # version stamp for styles.css; keep it in step with the pages
 HOME = "../next.html"                    # the page the case pages return to
 FILL = re.compile(r"\[\[FILL:\s*(.*?)\s*(?:\|\s*(.*?)\s*)?\]\]", re.S)
 
@@ -57,6 +57,13 @@ CASES = [
               "Tokens come in four layers: primitives (colour ramps and opacity tints), the design system's semantic roles, each design system component's own variables, and the chatbot's own tokens. That is 572 Figma variables in one light theme.",
               "The kit's readme lists 46 chat-specific components in 9 groups, 25 primitives inherited from the design system and 23 icons.",
               F("how many designers and engineers use the kit", '"N designers and N engineers"', optional=True)]),
+            ("figures", "Chat components, each in every state it can take",
+             {"figs": [
+                 {"src": "../assets/kit/start-screen.webp", "w": 565, "h": 1028, "alt": "Assistant start screen with a greeting, three suggested questions, a summary of today's updates and an ongoing support card", "caption": "The start screen on web, built from kit components by a single spec."},
+                 {"src": "../assets/kit/message-types.webp", "w": 892, "h": 1175, "alt": "Six assistant messages showing plain text, a markdown table, links, choice chips and a dropdown", "caption": "What an assistant message can hold: text, tables, links, chips and a dropdown."},
+                 {"src": "../assets/kit/dispute-tracker.webp", "w": 1065, "h": 634, "wide": True, "alt": "Dispute tracker card in five states: in progress, ready, under review, accepted and denied", "caption": "The dispute tracker in its five states."},
+                 {"src": "../assets/kit/autopay-card.webp", "w": 1268, "h": 268, "wide": True, "alt": "AutoPay authorization card in three states: review, completed and rejected", "caption": "The AutoPay authorization card: review, completed and rejected."}],
+              "notes": ["These are rendered from the kit itself, as it lives in a Claude artifact. Every name and amount is sample data."]}),
             ("decisions", None, [
                 {"title": "One kit on top of the Novo design system, with no parallel custom components", "rows": [
                     ("Why", "So desktop and mobile read as one product, and to stop building each element once per platform."),
@@ -100,7 +107,8 @@ CASES = [
               F("what you would change, in your own words", '"one or two sentences"')]),
             ("Credits", None, ["Design: me, with Claude Code.", F("colleagues to credit by name and role, if they agree", '"Handoff review: A (design engineer). Escalation rules: B (support lead)."', optional=True)]),
             ("Proof", None,
-             [F("which of these Novo clears to show: the kit artifact, the Figma kit, the conversation tests, the flow rules table, the thinking animation, web and mobile screenshots", '"the token diagram, four kit screenshots and the thinking animation"'),
+             ["Four views of the kit are shown above.",
+              F("full screens from the Figma playground, exported as images", '"three or four PNG exports: a conversation on web, the same on Android, an AutoPay flow"', optional=True),
               F("a demo recording or a public link", '"a 40-second recording of a screen being built from the spec"', optional=True)]),
         ],
     },
@@ -217,6 +225,11 @@ def section(label, head, body, draft, n):
                 "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % html.escape(c) for c in r) for r in t["rows"]), html.escape(t["foot"]))
         notes = "".join(para(x, draft) for x in body.get("notes", []))
         return '<section class="cp-sec" aria-labelledby="s%d"><p class="cp-label">Results</p><h2 id="s%d">%s</h2><dl class="cp-results">%s</dl>%s%s</section>' % (n, n, html.escape(head), figs, table, notes)
+    if label == "figures":
+        figs = "".join('<figure%s><img src="%s" alt="%s" width="%d" height="%d" loading="lazy" /><figcaption>%s</figcaption></figure>' % (
+            ' class="wide"' if f.get("wide") else "", f["src"], html.escape(f["alt"], quote=True), f["w"], f["h"], html.escape(f["caption"])) for f in body["figs"])
+        notes = "".join(para(x, draft) for x in body.get("notes", []))
+        return '<section class="cp-sec" aria-labelledby="s%d"><p class="cp-label">The kit</p><h2 id="s%d">%s</h2><div class="cp-figs">%s</div>%s</section>' % (n, n, html.escape(head), figs, notes)
     inner = "".join(para(x, draft) for x in body)
     if not inner:
         return ""
