@@ -469,6 +469,95 @@ if (quotes && qrow && qpin && !reduced) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 }
 
+// Sliders can be dragged. The art wheel has its own drag (below); these are the other two.
+// A click that ends a drag is not a click: it is swallowed before anything else hears it.
+let dragEnded = false;
+const endDrag = () => { dragEnded = true; setTimeout(() => { dragEnded = false; }, 0); };
+document.addEventListener("click", (e) => { if (dragEnded) { dragEnded = false; e.preventDefault(); e.stopPropagation(); } }, true);
+
+// Recommendations, with a mouse: drag the row, and on letting go it settles at the end it was pulled towards.
+// A finger already scrolls it natively, and on phones the row moves with the page instead.
+if (quotes && qrow) {
+  let d = null, settle = 0;
+  qrow.addEventListener("dragstart", (e) => e.preventDefault());
+  qrow.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button || quotes.classList.contains("scrolls") || qrow.scrollWidth - qrow.clientWidth < 8) return;
+    d = { id: e.pointerId, x: e.clientX, left: qrow.scrollLeft, on: false };
+  });
+  qrow.addEventListener("pointermove", (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x;
+    if (!d.on) {
+      if (Math.abs(dx) < 6) return;
+      d.on = true; clearTimeout(settle);
+      qrow.setPointerCapture(d.id); quotes.classList.add("dragging");
+      const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges();
+    }
+    qrow.scrollLeft = d.left - dx;
+  });
+  const drop = (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const was = d; d = null;
+    if (!was.on) return;
+    if (e.type === "pointerup") endDrag();
+    const max = qrow.scrollWidth - qrow.clientWidth, dx = e.clientX - was.x;
+    const end = Math.abs(dx) > 40 ? (dx < 0 ? max : 0) : (was.left > max / 2 ? max : 0);
+    qrow.scrollTo({ left: end, behavior: reduced ? "auto" : "smooth" });
+    settle = setTimeout(() => quotes.classList.remove("dragging"), 700);   // the snap comes back once the row has arrived
+  };
+  qrow.addEventListener("pointerup", drop);
+  qrow.addEventListener("pointercancel", drop);
+}
+
+// Logos: drag the row either way, with a mouse or a finger. The row is a running animation, so a drag moves the
+// animation's clock; a flick carries on for a moment. With reduced motion the row is a plain scroller and the drag scrolls it.
+{
+  const slider = document.querySelector(".logo-slider"), tracks = slider ? [...slider.querySelectorAll(".logo-track")] : [];
+  if (slider && tracks.length) {
+    let d = null, coast = 0;
+    const clocks = () => tracks.map((t) => (t.getAnimations ? t.getAnimations()[0] : null)).filter(Boolean);
+    const shift = (px) => {   // move the row by this many pixels, to the right when positive
+      const A = clocks(), w = tracks[0].offsetWidth;
+      if (A.length && w) A.forEach((an) => { const dur = an.effect.getComputedTiming().duration; an.currentTime = (((an.currentTime || 0) - (px / w) * dur) % dur + dur) % dur; });
+      else slider.scrollLeft -= px;
+      slider.dispatchEvent(new Event("slide"));
+    };
+    slider.addEventListener("dragstart", (e) => e.preventDefault());
+    slider.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      cancelAnimationFrame(coast);
+      d = { id: e.pointerId, x: e.clientX, lastX: e.clientX, lastT: performance.now(), v: 0, on: false };
+    });
+    slider.addEventListener("pointermove", (e) => {
+      if (!d || e.pointerId !== d.id) return;
+      if (!d.on) {
+        if (Math.abs(e.clientX - d.x) < 6) return;
+        d.on = true; d.lastX = e.clientX; d.lastT = performance.now();
+        slider.setPointerCapture(d.id); slider.classList.add("dragging");
+        return;
+      }
+      const now = performance.now(), step = e.clientX - d.lastX;
+      d.v = step / Math.max(8, now - d.lastT) * 1000; d.lastX = e.clientX; d.lastT = now;
+      shift(step);
+    });
+    const drop = (e) => {
+      if (!d || e.pointerId !== d.id) return;
+      const was = d; d = null;
+      if (!was.on) return;
+      if (e.type === "pointerup") endDrag();
+      let v = reduced || performance.now() - was.lastT > 120 ? 0 : Math.max(-2400, Math.min(2400, was.v)), last = performance.now();
+      const glide = (now) => {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        shift(v * dt); v *= Math.exp(-dt * 4.5);
+        if (Math.abs(v) > 24) coast = requestAnimationFrame(glide); else slider.classList.remove("dragging");
+      };
+      if (Math.abs(v) > 24) coast = requestAnimationFrame(glide); else slider.classList.remove("dragging");
+    };
+    slider.addEventListener("pointerup", drop);
+    slider.addEventListener("pointercancel", drop);
+  }
+}
+
 // Project media leans toward the cursor.
 if (!reduced && matchMedia("(pointer: fine)").matches) {
   document.querySelectorAll(".stack .case-media").forEach((el) => {
@@ -1102,6 +1191,7 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
   const relens = () => { if (lensOn) { lens(false); lens(true); put(); } };
   if (slider) {
     slider.addEventListener("scroll", relens, { passive: true });   // reduced motion: the row scrolls by hand
+    slider.addEventListener("slide", relens);                       // the row is being dragged
     slider.addEventListener("load", relens, true);                  // a colour file that arrives while the lens is open
   }
   const put = () => { queued = 0; tip.style.transform = `translate(${x}px, ${y}px)`; if (lensOn) pane.style.transform = `translate(${(-x).toFixed(1)}px, ${(-y).toFixed(1)}px)`; };

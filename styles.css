@@ -201,6 +201,10 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 .logo-track img.mono { opacity: .58; }   /* one-colour files in the page's ink, all at the same strength */
 .logo-track img.color { opacity: 0; }
 @keyframes logo-slide { to { transform: translateX(-100%); } }
+/* The row can be dragged (app.js). Up and down still scrolls the page under a finger; while it is held the row stands still. */
+.logo-slider { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.logo-slider.dragging .logo-track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) { .logo-slider { cursor: grab; } .logo-slider.dragging { cursor: grabbing; } }
 @media (hover: hover) { .logo-slider:hover .logo-track { animation-play-state: paused; } .logo-slider.colors .logo-track li:hover img.mono { opacity: 0; } .logo-slider.colors .logo-track li:hover img.color { opacity: 1; } }   /* .colors: the colour files have arrived (app.js fetches them only where a pointer can hover) */
 @media (max-width: 620px) { .logo-track { animation-duration: 34s; } .logo-track li { height: 104px; padding-inline: 22px; } .logo-track img { height: calc(var(--h, 34px) * .8); } }
 @media (prefers-reduced-motion: reduce) { .logo-slider { overflow-x: auto; -webkit-mask-image: none; mask-image: none; } .logo-track { animation: none; } .logo-track[aria-hidden="true"] { display: none; } }
@@ -686,6 +690,9 @@ h1 em { font: italic 400 1.1em/0.9 var(--serif); letter-spacing: -0.01em; color:
    overhang are enough), and it would swallow the start of every wheel scroll made over it. The padding keeps that overhang visible. */
 .quotes-row { --qgap: clamp(24px, 4vw, 64px); display: flex; gap: var(--qgap); overflow-x: auto; overflow-y: hidden; padding-bottom: 14px; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .quotes-row::-webkit-scrollbar { display: none; }
+/* With a mouse the row can be dragged (app.js): while it is held, and until it has settled, it does not snap and its text is not selected. */
+.quotes.dragging .quotes-row { scroll-snap-type: none; -webkit-user-select: none; user-select: none; }
+@media (hover: hover) and (pointer: fine) { .quotes:not(.scrolls) .quotes-row { cursor: grab; } .quotes.dragging .quotes-row { cursor: grabbing; } }
 .quotes-row figure { flex: 0 0 calc((100% - 2 * var(--qgap)) * .44); scroll-snap-align: start; }   /* two cards and 12% of the next */
 .quotes-row figure:last-child { scroll-snap-align: end; }
 /* The cut card fades out at the edge it is cut on, so it reads as "more this way" */
