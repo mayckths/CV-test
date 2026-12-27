@@ -1186,6 +1186,15 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
   tip.innerHTML = '<div><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span><em></em></div>';
   document.body.appendChild(tip);
   const disc = tip.firstChild, word = tip.querySelector("span"), pane = tip.querySelector("em");
+  // A dialog sits above the whole page. Shown as a popover, the circle sits up there with it, raised again each
+  // time a dialog opens. Where the browser cannot do that, a dialog keeps the system cursor.
+  let above = false;
+  try { if (tip.showPopover) { tip.setAttribute("popover", "manual"); tip.showPopover(); above = true; } } catch (e) { tip.removeAttribute("popover"); }
+  document.body.classList.add(above ? "cur-top" : "cur-flat");
+  if (above) {
+    const raise = () => { try { tip.hidePopover(); tip.showPopover(); } catch (e) { /* stays where it is */ } };
+    document.querySelectorAll("dialog").forEach((d) => new MutationObserver(raise).observe(d, { attributes: true, attributeFilter: ["open"] }));
+  }
   const heroEl = document.querySelector(".hero.grow"), slider = document.querySelector(".logo-slider");
   const again = document.querySelector(".askmark-frame .am-replay");
   const cardList = stack ? [...stack.children] : [];
@@ -1206,7 +1215,7 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
   const opens = (a) => says(/youtube\.com|youtu\.be/.test(a.href) ? "Watch" : "Visit", () => window.open(a.href, "_blank", "noopener"), true);
 
   const zoneAt = (t) => {
-    if (!t || !t.closest || t.closest("dialog, input, textarea, select")) return OFF;      // a form field keeps its own cursor
+    if (!t || !t.closest || t.closest("input, textarea, select") || (!above && t.closest("dialog"))) return OFF;   // a form field keeps its own cursor
     const artTip = document.querySelector(".wheel-cursor.on"); if (artTip && t.closest(".wheel")) return OFF;   // the art wheel shows its own
     if (t.closest(".figures dl > div")) return says("View");                                 // the number is already a link to its card
     const tile = t.closest(".tile"), site = tile && tile.querySelector("a.link[href^='http']");
@@ -1229,7 +1238,7 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
   };
 
   // Logos: the circle grows into a black lens, and the logos under it show through in their own colours. The lens
-  // holds its own copies of the logos on screen, kept exactly over the real ones; their dark parts are turned white
+  // holds its own copies of the logos on screen, kept exactly over the real ones; their black parts are turned white
   // so that every logo reads on black. The row stands still while the pointer is over it, so the copies stay true.
   const lit = new Map();
   const onBlack = (img) => {
@@ -1246,7 +1255,8 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
       if (light > inked * 0.04) { lit.set(key, key); return key; }
       for (let k = 0; k < p.length; k += 4) {
         if (!p[k + 3]) continue;
-        const l = (0.2126 * p[k] + 0.7152 * p[k + 1] + 0.0722 * p[k + 2]) / 255, t = Math.min(1, Math.max(0, (0.4 - l) / 0.14));
+        // Only black and near-black ink turns white. A brand colour keeps its exact value, however deep (Novo's blue).
+        const v = Math.max(p[k], p[k + 1], p[k + 2]) / 255, t = Math.min(1, Math.max(0, (0.4 - v) / 0.14));
         if (t) { p[k] += (255 - p[k]) * t; p[k + 1] += (255 - p[k + 1]) * t; p[k + 2] += (255 - p[k + 2]) * t; }
       }
       g.putImageData(d, 0, 0); url = c.toDataURL();

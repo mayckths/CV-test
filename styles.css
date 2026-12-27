@@ -762,10 +762,11 @@ main > .art { margin-top: clamp(64px, 9vw, 128px); }
 .wheel-cursor[data-way="open"].on span { opacity: 1; transform: scale(1); }
 /* The preview page's cursor (app.js): with a mouse it is always a black circle. A small dot at rest, a little larger
    on a link, and where a press does something it grows to hold an arrow or a word. Over the logos it grows into a
-   black lens that shows the logos under it in their own colours. Form fields and dialogs keep the system cursor. */
-body.cur-on, body.cur-on :not(input, textarea, select, dialog, dialog *) { cursor: none !important; }
-body.cur-on dialog { cursor: auto; }
-.page-cursor { position: fixed; left: 0; top: 0; z-index: 50; width: 0; height: 0; pointer-events: none; will-change: transform; }
+   black lens that shows the logos under it in their own colours. It is shown as a popover so that it also sits above dialogs. Form fields keep the text cursor. */
+body.cur-on, body.cur-on.cur-top :not(input, textarea, select), body.cur-on.cur-flat :not(input, textarea, select, dialog, dialog *) { cursor: none !important; }
+body.cur-on.cur-top dialog::backdrop { cursor: none; }
+body.cur-on.cur-flat dialog { cursor: auto; }   /* no popover in this browser: the circle cannot sit above a dialog, so the dialog keeps the system cursor */
+.page-cursor { position: fixed; inset: 0 auto auto 0; z-index: 50; width: 0; height: 0; margin: 0; border: 0; padding: 0; overflow: visible; background: none; pointer-events: none; will-change: transform; }
 .page-cursor > div { --d: 12px; position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; overflow: hidden; background: var(--ink); color: var(--bg); box-shadow: 0 0 0 1.5px rgba(255, 250, 245, .6), 0 10px 26px -10px rgba(31, 28, 28, .6); transition: width .36s cubic-bezier(.2, .7, .2, 1), height .36s cubic-bezier(.2, .7, .2, 1), margin .36s cubic-bezier(.2, .7, .2, 1), opacity .18s ease; }
 .page-cursor[data-state="off"] > div { opacity: 0; }
 .page-cursor[data-state="link"] > div { --d: 22px; }
