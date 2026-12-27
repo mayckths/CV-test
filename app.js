@@ -88,7 +88,7 @@ const ANSWERS_FOLIO = [
     q: "Give me the 30-second version",
     keys: ["30", "short", "summary", "who", "about", "bio", "intro", "tldr"],
     html: `
-      <p>I'm a Lead Product Designer at Novo, with 10+ years in product design across fintech, SaaS, agencies and consumer tech. I work in three areas: AI-assisted design systems, AI product design and fintech, on web and mobile.</p>
+      <p>I'm a Lead Product Designer at Novo, with 10+ years in product design across fintech, SaaS, agencies and consumer tech. I work in three areas: AI product design, design systems and fintech.</p>
       <div class="a-stats">
         <div><b>+50%</b><span>activation rate in the first month at Novo</span></div>
         <div><b>1 mo → 1 wk</b><span>design cycle with the Design System Componetizer</span></div>
