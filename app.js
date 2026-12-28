@@ -403,8 +403,27 @@ if (!reduced) {
 const stack = document.querySelector(".stack");
 if (stack && "ResizeObserver" in window) {
   const cards = [...stack.children];
-  const ro = new ResizeObserver((entries) => entries.forEach((en) => en.target.style.setProperty("--h", `${Math.round(en.target.offsetHeight)}px`)));
+  // The preview: the pile leaves as a pile. A stuck card lets go when the end of the stack reaches its own bottom, so
+  // cards of different heights, held at different steps, would let go at different moments and the last card would
+  // ride up over the others' top edges. Each card is given the room below it (a margin, taken back from the card
+  // after it, so nothing moves in the page) that makes them all let go at the same moment, still in their steps.
+  const folioStack = document.body.classList.contains("folio");
+  let piling = 0;
+  const pile = () => {
+    piling = 0;
+    const end = cards.map((c) => (parseFloat(getComputedStyle(c).top) || 0) + c.offsetHeight), last = Math.max(...end);
+    cards.forEach((c, k) => {
+      const room = Math.round(last - end[k]);
+      c.style.marginBottom = `${room}px`;
+      if (cards[k + 1]) cards[k + 1].style.marginTop = `${-room}px`; else stack.style.marginBottom = `${-room}px`;
+    });
+  };
+  const ro = new ResizeObserver((entries) => {
+    entries.forEach((en) => en.target.style.setProperty("--h", `${Math.round(en.target.offsetHeight)}px`));
+    if (folioStack && !piling) piling = requestAnimationFrame(pile);
+  });
   cards.forEach((c) => ro.observe(c));
+  if (folioStack) window.addEventListener("resize", () => { if (!piling) piling = requestAnimationFrame(pile); });
   stack.classList.add("stacks");
 }
 
@@ -1086,15 +1105,15 @@ if (spot && typeof spot.showModal === "function") {
 }
 
 // The preview's project cards: who it was for, the role, the year and the tags run round the card's rim, the way
-// lettering runs round the edge of a stamp or along the edge of a strip of film. Two lines of lettering, each bent
-// round one of the top corners with its dot on the middle of the bend: the role climbs the left edge and turns into
-// the client along the top; the year ends the top edge and turns into the tags going down the right edge. The same
+// lettering runs round the edge of a stamp or along the edge of a strip of film. Two lines of lettering, each
+// centred on one of the top corners and bent round it: the role and the client round the top left, the year and the
+// tags round the top right. The same
 // words stay in the card for screen readers and for a page without scripts; the drawn copy is hidden from both.
 if (document.body.classList.contains("folio") && stack && "ResizeObserver" in window) {
   const NS = "http://www.w3.org/2000/svg", make = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
-  const rims = [...stack.children].map((card, n) => {
+  [...stack.children].forEach((card, n) => {
     const eb = card.querySelector(".eyebrow"), tg = card.querySelector(".tags");
-    if (!eb) return null;
+    if (!eb) return;
     const [client, role, year] = eb.textContent.split(" · ").map((s) => s.trim());
     const flag = tg && tg.querySelector(".wip-tag"), when = year || (flag ? flag.textContent.trim() : "");   // a piece still in progress says so where the year would be
     const tags = tg ? [...tg.childNodes].filter((c) => c !== flag).map((c) => c.textContent).join("").trim() : "";
@@ -1102,9 +1121,9 @@ if (document.body.classList.contains("folio") && stack && "ResizeObserver" in wi
     svg.appendChild(path);
     // before the dot, the dot, after it: [text, class]
     const line = (before, after) => {
-      const t = make("text", {}), tp = make("textPath", { href: `#rim-${n}` });
+      const t = make("text", { "text-anchor": "middle" }), tp = make("textPath", { href: `#rim-${n}` });
       [before, [before[0] && after[0] ? " · " : "", ""], after].forEach(([words, cls]) => { const s = make("tspan", cls ? { class: cls } : {}); s.textContent = words; tp.appendChild(s); });
-      t.appendChild(tp); svg.appendChild(t); return { t, tp, lead: before[0] ? before[0].length + 1.5 : 0 };   // characters up to the middle of the dot
+      t.appendChild(tp); svg.appendChild(t); return tp;
     };
     const one = line([role || "", ""], [client || "", "rim-who"]), two = line([when, ""], [tags, ""]);
     card.appendChild(svg);
@@ -1117,17 +1136,13 @@ if (document.body.classList.contains("folio") && stack && "ResizeObserver" in wi
       svg.setAttribute("width", W); svg.setAttribute("height", H);
       path.setAttribute("d", `M${B} ${H - r}L${B} ${B + R}A${R} ${R} 0 0 1 ${B + R} ${B}L${W - B - R} ${B}A${R} ${R} 0 0 1 ${W - B} ${B + R}L${W - B} ${H - r}`);
       const left = H - r - B - R, arc = Math.PI / 2 * R, top = W - 2 * B - 2 * R;
-      // The lettering is monospaced, so the width of one character places the dot exactly on the middle of the bend.
-      [[one, left + arc / 2], [two, left + arc + top + arc / 2]].forEach(([l, at]) => {
-        const n = l.tp.textContent.length, w = n ? l.t.getComputedTextLength() / n : 0;
-        l.tp.setAttribute("startOffset", Math.max(0, at - l.lead * w));
-      });
+      // Each line is centred on its corner: half of it on one edge, half on the other, its middle on the bend.
+      one.setAttribute("startOffset", left + arc / 2);
+      two.setAttribute("startOffset", left + arc + top + arc / 2);
     };
     new ResizeObserver(draw).observe(card);
     draw();
-    return draw;
-  }).filter(Boolean);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rims.forEach((d) => d()));
+  });
 }
 
 // The preview page: with a mouse, the cursor is a black circle everywhere. At rest it is a small dot; where a press

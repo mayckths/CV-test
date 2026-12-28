@@ -611,6 +611,7 @@ h1 em { font: italic 400 1.1em/0.9 var(--serif); letter-spacing: -0.01em; color:
   .case-rim { display: block; }
   .rim-said { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .folio .stack.stacks > .case.rimmed { top: min(calc(84px + var(--i, 0) * 30px), calc(100svh - var(--h, 0px) - 16px)); }
+  .folio .stack.stacks > .case.rimmed:last-child { top: calc(84px + var(--i, 0) * 30px); }   /* nothing comes after it to cover its bottom, so it always takes its own step */
 }
 /* With scripts on, a card taller than the screen holds once its bottom is in view, so nothing is cut off */
 .stack.stacks > .case { top: min(calc(84px + var(--i, 0) * 14px), calc(100svh - var(--h, 0px) - 16px)); }
