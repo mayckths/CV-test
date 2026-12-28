@@ -1106,8 +1106,8 @@ if (spot && typeof spot.showModal === "function") {
 
 // The preview's project cards: who it was for, the role, the year and the tags run round the card's rim, the way
 // lettering runs round the edge of a stamp or along the edge of a strip of film. Two lines of lettering, each
-// centred on one of the top corners and bent round it: the role and the client round the top left, the year and the
-// tags round the top right. The same
+// centred on a corner and bent round it, on opposite corners: the role and the client round the bottom left, the
+// year and the tags round the top right. The same
 // words stay in the card for screen readers and for a page without scripts; the drawn copy is hidden from both.
 if (document.body.classList.contains("folio") && stack && "ResizeObserver" in window) {
   const NS = "http://www.w3.org/2000/svg", make = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
@@ -1117,15 +1117,15 @@ if (document.body.classList.contains("folio") && stack && "ResizeObserver" in wi
     const [client, role, year] = eb.textContent.split(" · ").map((s) => s.trim());
     const flag = tg && tg.querySelector(".wip-tag"), when = year || (flag ? flag.textContent.trim() : "");   // a piece still in progress says so where the year would be
     const tags = tg ? [...tg.childNodes].filter((c) => c !== flag).map((c) => c.textContent).join("").trim() : "";
-    const svg = make("svg", { class: "case-rim", "aria-hidden": "true", focusable: "false" }), path = make("path", { id: `rim-${n}`, fill: "none" });
-    svg.appendChild(path);
+    const svg = make("svg", { class: "case-rim", "aria-hidden": "true", focusable: "false" }), path = make("path", { id: `rim-${n}`, fill: "none" }), under = make("path", { id: `rim-b-${n}`, fill: "none" });
+    svg.appendChild(path); svg.appendChild(under);
     // before the dot, the dot, after it: [text, class]
-    const line = (before, after) => {
-      const t = make("text", { "text-anchor": "middle" }), tp = make("textPath", { href: `#rim-${n}` });
+    const line = (id, before, after) => {
+      const t = make("text", { "text-anchor": "middle" }), tp = make("textPath", { href: `#${id}` });
       [before, [before[0] && after[0] ? " · " : "", ""], after].forEach(([words, cls]) => { const s = make("tspan", cls ? { class: cls } : {}); s.textContent = words; tp.appendChild(s); });
       t.appendChild(tp); svg.appendChild(t); return tp;
     };
-    const one = line([role || "", ""], [client || "", "rim-who"]), two = line([when, ""], [tags, ""]);
+    const one = line(`rim-b-${n}`, [role || "", ""], [client || "", "rim-who"]), two = line(`rim-${n}`, [when, ""], [tags, ""]);
     card.appendChild(svg);
     eb.classList.add("rim-said");
     if (tg) (tg.parentElement.children.length === 1 ? tg.parentElement : tg).classList.add("rim-said");
@@ -1136,8 +1136,12 @@ if (document.body.classList.contains("folio") && stack && "ResizeObserver" in wi
       svg.setAttribute("width", W); svg.setAttribute("height", H);
       path.setAttribute("d", `M${B} ${H - r}L${B} ${B + R}A${R} ${R} 0 0 1 ${B + R} ${B}L${W - B - R} ${B}A${R} ${R} 0 0 1 ${W - B} ${B + R}L${W - B} ${H - r}`);
       const left = H - r - B - R, arc = Math.PI / 2 * R, top = W - 2 * B - 2 * R;
+      // The other line turns the bottom left corner: down the left edge and along the bottom, reading the right way
+      // up. Here the letters stand on the outside of the bend, so their feet are near the edge and the bend is wider.
+      const Bb = 12, Rb = 38;
+      under.setAttribute("d", `M${Bb} ${r}L${Bb} ${H - Bb - Rb}A${Rb} ${Rb} 0 0 0 ${Bb + Rb} ${H - Bb}L${W - r} ${H - Bb}`);
       // Each line is centred on its corner: half of it on one edge, half on the other, its middle on the bend.
-      one.setAttribute("startOffset", left + arc / 2);
+      one.setAttribute("startOffset", H - Bb - Rb - r + Math.PI / 4 * Rb);
       two.setAttribute("startOffset", left + arc + top + arc / 2);
     };
     new ResizeObserver(draw).observe(card);

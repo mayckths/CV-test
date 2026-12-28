@@ -27,7 +27,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
   <!-- The ?v= on the page's own files is a version stamp. Browsers keep these files for ten minutes, so change the
        stamp whenever one of them changes and a reload will always fetch the new copy. -->
-  <link rel="stylesheet" href="styles.css?v=20261228b" />
+  <link rel="stylesheet" href="styles.css?v=20261228c" />
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -491,13 +491,13 @@
     <p class="fine">© 2026 Designed and built by Mayck Cuellar.</p>
   </footer>
 
-  <script src="hero-load.js?v=20261228b" defer></script>
-  <script src="app.js?v=20261228b" defer></script>
-  <script src="askmark.js?v=20261228b" defer></script>
+  <script src="hero-load.js?v=20261228c" defer></script>
+  <script src="app.js?v=20261228c" defer></script>
+  <script src="askmark.js?v=20261228c" defer></script>
   <!-- The 3D scenes are fetched once the page has painted, so the words and the work never wait for them. -->
   <script>
     (function () {
-      var go = function () { ["hero-grow.js?v=20261228b", "scene3d.js?v=20261228b"].forEach(function (src) { var el = document.createElement("script"); el.type = "module"; el.src = src; document.body.appendChild(el); }); };
+      var go = function () { ["hero-grow.js?v=20261228c", "scene3d.js?v=20261228c"].forEach(function (src) { var el = document.createElement("script"); el.type = "module"; el.src = src; document.body.appendChild(el); }); };
       var soon = function () { requestAnimationFrame(function () { setTimeout(go, 0); }); };
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", soon); else soon();
     })();
