@@ -270,7 +270,11 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 .ask-panel.light .msg.bot a { color: var(--ink); text-decoration-color: var(--ink); }
 .ask-panel.light .a-list li::before { background: var(--ink); }
 .ask-panel.light .chips button { border-color: var(--line-strong); }
-.ask-panel.light .chips button:hover { border-color: var(--ink); background: rgba(31, 28, 28, .05); }
+/* One hover for every button in this panel: ink ground, light text (the chips, the send button, the Ask ChatGPT links). */
+.ask-panel.light .chips button { transition: border-color .2s, background .2s, color .2s; }
+.ask-panel.light .chips button:hover { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.ask-panel.light .composer button { transition: background .2s; }
+.ask-panel.light .composer button:hover { background: var(--ink); }
 .ask-panel.light .composer { background: #fff; box-shadow: inset 0 0 0 1px var(--line-strong); }
 .ask-panel.light .composer:focus-within { box-shadow: 0 0 0 2px var(--accent-bright); }
 .ask-panel.light .ask-ai .pill:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
