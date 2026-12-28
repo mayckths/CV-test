@@ -1085,6 +1085,51 @@ if (spot && typeof spot.showModal === "function") {
   }
 }
 
+// The preview's project cards: who it was for, the role, the year and the tags run round the card's rim, the way
+// lettering runs round the edge of a stamp or along the edge of a strip of film. Two lines of lettering, each bent
+// round one of the top corners with its dot on the middle of the bend: the role climbs the left edge and turns into
+// the client along the top; the year ends the top edge and turns into the tags going down the right edge. The same
+// words stay in the card for screen readers and for a page without scripts; the drawn copy is hidden from both.
+if (document.body.classList.contains("folio") && stack && "ResizeObserver" in window) {
+  const NS = "http://www.w3.org/2000/svg", make = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
+  const rims = [...stack.children].map((card, n) => {
+    const eb = card.querySelector(".eyebrow"), tg = card.querySelector(".tags");
+    if (!eb) return null;
+    const [client, role, year] = eb.textContent.split(" · ").map((s) => s.trim());
+    const flag = tg && tg.querySelector(".wip-tag"), when = year || (flag ? flag.textContent.trim() : "");   // a piece still in progress says so where the year would be
+    const tags = tg ? [...tg.childNodes].filter((c) => c !== flag).map((c) => c.textContent).join("").trim() : "";
+    const svg = make("svg", { class: "case-rim", "aria-hidden": "true", focusable: "false" }), path = make("path", { id: `rim-${n}`, fill: "none" });
+    svg.appendChild(path);
+    // before the dot, the dot, after it: [text, class]
+    const line = (before, after) => {
+      const t = make("text", {}), tp = make("textPath", { href: `#rim-${n}` });
+      [before, [before[0] && after[0] ? " · " : "", ""], after].forEach(([words, cls]) => { const s = make("tspan", cls ? { class: cls } : {}); s.textContent = words; tp.appendChild(s); });
+      t.appendChild(tp); svg.appendChild(t); return { t, tp, lead: before[0] ? before[0].length + 1.5 : 0 };   // characters up to the middle of the dot
+    };
+    const one = line([role || "", ""], [client || "", "rim-who"]), two = line([when, ""], [tags, ""]);
+    card.appendChild(svg);
+    eb.classList.add("rim-said");
+    if (tg) (tg.parentElement.children.length === 1 ? tg.parentElement : tg).classList.add("rim-said");
+    card.classList.add("rimmed");
+    const draw = () => {
+      const W = card.clientWidth, H = card.clientHeight, r = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 28;
+      const small = W < 560, B = small ? 17 : 20, R = small ? 18 : 26;   // the baseline's distance from the edge, and the bend it takes at a corner
+      svg.setAttribute("width", W); svg.setAttribute("height", H);
+      path.setAttribute("d", `M${B} ${H - r}L${B} ${B + R}A${R} ${R} 0 0 1 ${B + R} ${B}L${W - B - R} ${B}A${R} ${R} 0 0 1 ${W - B} ${B + R}L${W - B} ${H - r}`);
+      const left = H - r - B - R, arc = Math.PI / 2 * R, top = W - 2 * B - 2 * R;
+      // The lettering is monospaced, so the width of one character places the dot exactly on the middle of the bend.
+      [[one, left + arc / 2], [two, left + arc + top + arc / 2]].forEach(([l, at]) => {
+        const n = l.tp.textContent.length, w = n ? l.t.getComputedTextLength() / n : 0;
+        l.tp.setAttribute("startOffset", Math.max(0, at - l.lead * w));
+      });
+    };
+    new ResizeObserver(draw).observe(card);
+    draw();
+    return draw;
+  }).filter(Boolean);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rims.forEach((d) => d()));
+}
+
 // The preview page: with a mouse, the cursor is a black circle everywhere. At rest it is a small dot; where a press
 // does something it grows and says what it will do, the way the art wheel's does. It only ever adds a shortcut:
 // scrolling, links and the keyboard work as before.
@@ -1120,7 +1165,7 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
     const gap = parseFloat(getComputedStyle(stack).rowGap) || 0;
     let top = stack.getBoundingClientRect().top + window.scrollY;
     for (let j = 0; j <= i; j++) top += cardList[j].offsetHeight + gap;
-    go(top - (84 + (i + 1) * 14) + 2);
+    go(top - (parseFloat(getComputedStyle(next).top) || 84 + (i + 1) * 14) + 2);
   };
   const says = (text, act, tap) => ({ state: "on", way: "open", word: text, act, tap });
   const opens = (a) => says(/youtube\.com|youtu\.be/.test(a.href) ? "Watch" : "Visit", () => window.open(a.href, "_blank", "noopener"), true);

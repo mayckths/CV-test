@@ -600,6 +600,18 @@ h1 em { font: italic 400 1.1em/0.9 var(--serif); letter-spacing: -0.01em; color:
 }
 .stack > .case:nth-child(1) { --i: 0; } .stack > .case:nth-child(2) { --i: 1; } .stack > .case:nth-child(3) { --i: 2; } .stack > .case:nth-child(4) { --i: 3; }
 .stack > .case:nth-child(even) .case-media { order: -1; }
+/* The preview, on screens wide enough for two columns: the card's client, role, year and tags run round its rim
+   (app.js), bending at the two top corners. The words they repeat stay in the card for screen readers and are hidden
+   from view. Stacked cards sit further apart, so each one's top rim stays readable above the next, like the tabs of
+   a card index. On narrower screens the card's edge is too close to its picture, and the words stay where they were. */
+.case-rim { display: none; position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.case-rim text { font: 500 11.5px/1 var(--mono); letter-spacing: .05em; fill: var(--muted); white-space: pre; }
+.case-rim .rim-who { fill: var(--ink); }
+@media (min-width: 821px) {
+  .case-rim { display: block; }
+  .rim-said { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .folio .stack.stacks > .case.rimmed { top: min(calc(84px + var(--i, 0) * 30px), calc(100svh - var(--h, 0px) - 16px)); }
+}
 /* With scripts on, a card taller than the screen holds once its bottom is in view, so nothing is cut off */
 .stack.stacks > .case { top: min(calc(84px + var(--i, 0) * 14px), calc(100svh - var(--h, 0px) - 16px)); }
 @media (max-width: 820px) {
