@@ -1105,12 +1105,13 @@ if (spot && typeof spot.showModal === "function") {
 }
 
 // The preview's project cards: who it was for, the role, the year and the tags run round the card's rim, the way
-// lettering runs round the edge of a stamp or along the edge of a strip of film. Two lines of lettering, each
-// centred on a corner and bent round it, on opposite corners: the role and the client round the bottom left, the
-// year and the tags round the top right. The same
+// lettering runs round the edge of a stamp or along the edge of a strip of film. Two lines of lettering on opposite
+// corners: the role and the client are centred on the bottom left corner and bend round it; the year ends the top
+// edge, and the tags turn the top right corner and go down the right edge. The same
 // words stay in the card for screen readers and for a page without scripts; the drawn copy is hidden from both.
 if (document.body.classList.contains("folio") && stack && "ResizeObserver" in window) {
   const NS = "http://www.w3.org/2000/svg", make = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
+  const rims = [];
   [...stack.children].forEach((card, n) => {
     const eb = card.querySelector(".eyebrow"), tg = card.querySelector(".tags");
     if (!eb) return;
@@ -1120,12 +1121,13 @@ if (document.body.classList.contains("folio") && stack && "ResizeObserver" in wi
     const svg = make("svg", { class: "case-rim", "aria-hidden": "true", focusable: "false" }), path = make("path", { id: `rim-${n}`, fill: "none" }), under = make("path", { id: `rim-b-${n}`, fill: "none" });
     svg.appendChild(path); svg.appendChild(under);
     // before the dot, the dot, after it: [text, class]
-    const line = (id, before, after) => {
-      const t = make("text", { "text-anchor": "middle" }), tp = make("textPath", { href: `#${id}` });
+    const line = (id, anchor, before, after) => {
+      const t = make("text", { "text-anchor": anchor }), tp = make("textPath", { href: `#${id}` });
       [before, [before[0] && after[0] ? " · " : "", ""], after].forEach(([words, cls]) => { const s = make("tspan", cls ? { class: cls } : {}); s.textContent = words; tp.appendChild(s); });
-      t.appendChild(tp); svg.appendChild(t); return tp;
+      t.appendChild(tp); svg.appendChild(t); return { t, tp };
     };
-    const one = line(`rim-b-${n}`, [role || "", ""], [client || "", "rim-who"]), two = line(`rim-${n}`, [when, ""], [tags, ""]);
+    const one = line(`rim-b-${n}`, "middle", [role || "", ""], [client || "", "rim-who"]), two = line(`rim-${n}`, "start", [when, ""], [tags, ""]);
+    const lead = when ? when.length + 1.5 : 0;   // characters up to the middle of the dot after the year
     card.appendChild(svg);
     eb.classList.add("rim-said");
     if (tg) (tg.parentElement.children.length === 1 ? tg.parentElement : tg).classList.add("rim-said");
@@ -1134,19 +1136,28 @@ if (document.body.classList.contains("folio") && stack && "ResizeObserver" in wi
       const W = card.clientWidth, H = card.clientHeight, r = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 28;
       const small = W < 560, B = small ? 17 : 20, R = small ? 18 : 26;   // the baseline's distance from the edge, and the bend it takes at a corner
       svg.setAttribute("width", W); svg.setAttribute("height", H);
-      path.setAttribute("d", `M${B} ${H - r}L${B} ${B + R}A${R} ${R} 0 0 1 ${B + R} ${B}L${W - B - R} ${B}A${R} ${R} 0 0 1 ${W - B} ${B + R}L${W - B} ${H - r}`);
+      path.setAttribute("d", `M${B} ${H - r}L${B} ${B + R}A${R} ${R} 0 0 1 ${B + R} ${B}L${W - B - R} ${B}A${R} ${R} 0 0 1 ${W - B} ${B + R}L${W - B} ${H - 10}`);
       const left = H - r - B - R, arc = Math.PI / 2 * R, top = W - 2 * B - 2 * R;
       // The other line turns the bottom left corner: down the left edge and along the bottom, reading the right way
       // up. Here the letters stand on the outside of the bend, so their feet are near the edge and the bend is wider.
       const Bb = 12, Rb = 38;
       under.setAttribute("d", `M${Bb} ${r}L${Bb} ${H - Bb - Rb}A${Rb} ${Rb} 0 0 0 ${Bb + Rb} ${H - Bb}L${W - r} ${H - Bb}`);
-      // Each line is centred on its corner: half of it on one edge, half on the other, its middle on the bend.
-      one.setAttribute("startOffset", H - Bb - Rb - r + Math.PI / 4 * Rb);
-      two.setAttribute("startOffset", left + arc + top + arc / 2);
+      // The role and the client are centred on their corner: half on one edge, half on the other, the middle on the bend.
+      one.tp.setAttribute("startOffset", H - Bb - Rb - r + Math.PI / 4 * Rb);
+      // The year stays alone on the top edge: the dot after it sits on the middle of the bend and the tags go down
+      // the right edge. The lettering is monospaced, so the width of one character places the dot exactly.
+      // On a short card a long line of tags is set a little smaller, so its last word is not lost off the end.
+      two.t.style.fontSize = "";
+      const chars = two.tp.textContent.length, room = arc / 2 + H - 10 - B - R;
+      let wide = chars ? two.t.getComputedTextLength() / chars : 0;
+      if ((chars - lead) * wide > room) { two.t.style.fontSize = `${(11.5 * Math.max(.8, room / ((chars - lead) * wide))).toFixed(2)}px`; wide = two.t.getComputedTextLength() / chars; }
+      two.tp.setAttribute("startOffset", Math.max(0, left + arc + top + arc / 2 - lead * wide));
     };
     new ResizeObserver(draw).observe(card);
     draw();
+    rims.push(draw);
   });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rims.forEach((d) => d()));
 }
 
 // The preview page: with a mouse, the cursor is a black circle everywhere. At rest it is a small dot; where a press
