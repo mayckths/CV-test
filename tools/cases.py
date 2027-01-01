@@ -19,7 +19,7 @@ How a page moves from draft to published
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STAMP = "20270101a"                      # version stamp for styles.css; keep it in step with the pages
+STAMP = "20270101b"                      # version stamp for styles.css; keep it in step with the pages
 HOME = "../next.html"                    # the page the case pages return to
 FILL = re.compile(r"\[\[FILL:\s*(.*?)\s*(?:\|\s*(.*?)\s*)?\]\]", re.S)
 
@@ -227,7 +227,7 @@ CASES = [
             ("Team", "A Scrum team with developers and a product manager."),
             ("Timeline", "February to July 2023."),
             ("Platforms", F("platforms", '"Windows desktop app"', optional=True)),
-            ("Outcome", "A live product, patent pending."),
+            ("Outcome", "A live product."),
         ],
         "cover": '<div class="cp-cover case-media bleed" style="--frame:#1e1e1e"><img src="../assets/logitech.webp" alt="Audio mixing interface routing Spotify and game audio to outputs" width="1050" height="950" /></div>',
         "sections": [
@@ -237,7 +237,7 @@ CASES = [
                 F("decision 1", DECISION_SHAPE), F("decision 2", DECISION_SHAPE), F("decision 3", DECISION_SHAPE)]),
             ("What testing changed", None, [F("what usability testing changed", '"testers missed the routing lines, so outputs moved to the right edge"')]),
             ("results", "It shipped, and the beta was praised for ease of use",
-             {"figures": [("Live", "product, patent pending")],
+             {"figures": [("Live", "product")],
               "notes": ["The beta was praised by creators and gamers for its ease of use.",
                         F("a usage or adoption figure you are allowed to share", '"N beta users in the first month"', optional=True)]}),
             ("What I learned", None, [F("what you learned or would change, including a limitation", '"two or three sentences"', optional=True)]),

@@ -118,8 +118,8 @@ const ANSWERS_FOLIO = [
           <tr><td><a href="#onboarding">First-time experience</a></td><td>Activation rate, first month</td><td>+50%</td></tr>
           <tr><td><a href="#onboarding">Launchpad rollout test</a></td><td>$1,000 funding rate, against control</td><td>+58%</td></tr>
           <tr><td><a href="#componetizer">Design System Componetizer</a></td><td>Design cycle</td><td>1 mo → 1 wk</td></tr>
-          <tr><td><a href="#sumux">Google sumUX</a></td><td>Components migrated to Figma</td><td>200+</td></tr>
-          <tr><td><a href="#sumux">Google sumUX</a></td><td>Design systems migrated</td><td>4+</td></tr>
+          <tr><td>Google sumUX</td><td>Components migrated to Figma</td><td>200+</td></tr>
+          <tr><td>Google sumUX</td><td>Design systems migrated</td><td>4+</td></tr>
         </tbody>
       </table>`,
   },
@@ -1203,7 +1203,7 @@ if (document.body.classList.contains("folio") && matchMedia("(hover: hover) and 
   const zoneAt = (t) => {
     if (!t || !t.closest || t.closest("input, textarea, select") || (!above && t.closest("dialog"))) return OFF;   // a form field keeps its own cursor
     const artTip = document.querySelector(".wheel-cursor.on"); if (artTip && t.closest(".wheel")) return OFF;   // the art wheel shows its own
-    if (t.closest(".figures dl > div")) return says("View");                                 // the number is already a link to its card
+    if (t.closest(".figures dl > div:not(.still)")) return says("View");                     // the number is already a link to its card
     const tile = t.closest(".tile"), site = tile && tile.querySelector("a.link[href^='http']");
     if (site) return opens(site);                                                             // the whole tile, picture and text
     if (again && t.closest(".askmark-frame")) return says("Replay", () => again.click(), true);
