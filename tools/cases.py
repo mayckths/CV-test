@@ -13,14 +13,14 @@ How a page moves from draft to published
   there, and the page says it is a draft.
 - A case with no required blank and "draft": False is written to work/<slug>.html. Blocks whose only content is an
   optional blank are left out.
-- The check follows every link from the home page (index.html) and from the page that will replace it (next.html).
-  It fails if a page it can reach holds a blank or sits in drafts/.
+- The check follows every link from the home page (index.html). It fails if a page it can reach holds a blank or
+  sits in drafts/. (next.html was the preview of this layout; it now only sends visitors to the home page.)
 """
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STAMP = "20270101e"                      # version stamp for styles.css; keep it in step with the pages
-HOME = "../next.html"                    # the page the case pages return to
+STAMP = "20270101f"                      # version stamp for styles.css; keep it in step with the pages
+HOME = "../index.html"                   # the page the case pages return to
 FILL = re.compile(r"\[\[FILL:\s*(.*?)\s*(?:\|\s*(.*?)\s*)?\]\]", re.S)
 
 def F(what, example, optional=False):
@@ -408,7 +408,7 @@ def build():
 LINK = re.compile(r'(?:href|src)="([^"#?]+\.html)(?:[#?][^"]*)?"')
 
 def check():
-    seen, queue, bad = set(), ["index.html", "next.html"], []
+    seen, queue, bad = set(), ["index.html"], []
     while queue:
         rel = os.path.normpath(queue.pop())
         if rel in seen or rel.startswith(".."): continue

@@ -1,26 +1,31 @@
 # Mayck Cuellar, Lead Product Designer
 
-> Portfolio of Mayck Cuellar, a Lead Product Designer with 10+ years across fintech and consumer products for Novo, Google, Logitech G and AccuWeather, from discovery to launch. He designs and also builds: interaction, front-end prototypes and 3D. This file is a plain-text summary of https://mayckths.github.io/CV-test/ for AI assistants. Everything here is taken from the site.
+> Portfolio of Mayck Cuellar, Lead Product Designer at Novo. AI product design, design systems and fintech. Based in Bogotá, working remotely with US teams. This file is a plain-text summary of https://mayckths.github.io/CV-test/ for AI assistants. Everything here is taken from the site.
 
-## Impact in numbers
-- One UI kit that keeps the web app, Claude Code and Figma tokens connected: an AI-assisted design system he created.
-- +242% lift on unique users after a referrals dashboard redesign.
-- 4+ design systems migrated to Figma for Google sumUX: Assistant, Nest, TV and Wear OS.
-- Design cycle time cut from 1 month to 1 week with the AI workflow he set up.
+## Results in numbers
+- +50% activation rate in the first month, after he led the redesign of days 0 to 30 at Novo.
+- Design cycle at Novo from 1 month to 1 week, with the Design System Componetizer and the team's AI strategy.
+- 200+ interface components migrated from Sketch to Figma for Google sumUX.
+- 4+ design systems migrated: Google Assistant, Nest, TV and Wear OS.
 
 ## Selected work
-- AI Assistant (Novo Platform). Conversational AI, design system, branding, motion. The in-app AI assistant for self-service support and servicing, designed end to end on one UI kit. The kit connects the design systems on every platform (web app, Android, Claude Code and Figma tokens), so a change made once reaches all of them. The assistant's branding, its Lottie animations and their variations are all tied to the same kit. It has not launched yet.
-- Logitech G audio mixer (Logitech G). 0 to 1, interaction design, user testing. Led the 0 to 1 design of Logitech G's audio mixing platform as the sole dedicated designer: research, product structure, interaction model, high-fidelity prototypes and usability testing in a 5-month engagement. Result: a live product.
-- With Google Built-in Auto (Google, at Huge). Visual design, 3D, motion. Visual and 3D design for the first version of the With Google Built-in site. Result: 0 to 1 design.
-- AccuWeather app (AccuWeather, at Huge). UI design for tablet, Android and iOS. Result: the full app redesigned on Android and iOS.
-- Also shipped: Design System Componetizer (a skill that builds Claude artifacts, Figma frames and GitHub PRs from one connected design system), Novo first time experience, Wear OS by Google site, Google TV site.
+- Novo AI assistant (Novo Platform, Lead Product Designer, 2026). Conversational AI, design system, branding, motion. The in-app AI assistant for self-service support and servicing, designed end to end on one UI kit. The kit connects the design systems on every platform (web app, Android, Claude Code and Figma tokens), so a change made once reaches all of them. The assistant's branding, its Lottie animations and their variations are all tied to the same kit.
+- Design System Componetizer (Novo Platform, Lead Product Designer, 2026). Figma plugin, Claude skill, design system. A Figma plugin he built that works with a Claude skill. It screenshots any screen from the production web app and turns it into a Figma frame with the design system fully applied: text styles and colour variables bound, and buttons, inputs and icons swapped for real components. It makes sure the screen looks the same before and after the design system is applied. Result: design cycle from 1 month to 1 week.
+- First-time experience (Novo Platform, Senior Product Designer, 2024). Days 0 to 30, research, A/B testing, web and mobile. He led the redesign of a new customer's first 30 days on web and native mobile: signup, post-application, first login and onboarding. He mapped the journey, validated it with user interviews and usability tests, and proved it with A/B tests. Results: +50% activation rate lift, +58% $1,000 funding rate, +57% Reserves attach rate. Live at https://onboarding.novo.co/signup
+- Logitech G audio mixer (Logitech G, Senior UX/UI Designer, 2023). 0 to 1, interaction design, user testing. He led the 0 to 1 design of Logitech G's audio mixing platform as the sole dedicated designer, in a Scrum team with developers and a product manager: user interviews, flows, wireframes, prototypes and usability testing within five months. The beta was praised by creators and gamers for its ease of use. Result: a live product.
+- Also shipped: With Google Built-in (visual and 3D design for the first version of the site), AccuWeather app (tablet UI for the full app redesign, live on Android and iOS), Wear OS by Google (site redesign with a series of 3D watch models made in Cinema 4D), Google TV (page sections, prototypes and motion for a more accessible, informative site).
 
 ## Experience
-- 2023 to now: Lead Product Designer, Novo. Core banking and growth journeys, the AI assistant, and the design team's AI strategy.
-- 2023: Senior UX/UI Designer, BairesDev for Logitech G. 0 to 1 design of an audio mixing platform, now a live product.
-- 2019 to 2023: Senior Visual Designer, Huge. Google, AccuWeather and Credit Acceptance. Managed 3 designers, mentored 4.
-- 2015 to 2019: Visual Designer, Bizagi. Web, editorial and email design plus front-end build for Latin America and Europe.
-- 2013: Design Intern, General Motors.
+- Novo: Lead Product Designer, 2025 to now. Senior Product Designer, 2023 to 2025.
+- BairesDev, for Logitech G: Senior UX/UI Designer, 2023.
+- Huge, for Google and AccuWeather: Senior Visual Designer, 2021 to 2023. Visual Designer, 2019 to 2021.
+- Bizagi: Visual Designer, 2015 to 2019.
+- General Motors, for Chevrolet: Design Intern, 2013.
+
+## Leading
+- AI strategy: he set the design team's AI strategy at Novo. Design cycles went from a month to a week.
+- Research that shaped priorities: at Novo, a painted-door test, an unmoderated prototype study and a funnel analytics review across eight core app pages influenced what the team prioritised.
+- Managing: he managed 3 designers at Huge and facilitated workshops.
 
 ## Education and certifications
 - MIT xPRO: Designing and Building AI Products and Services, 2026.
@@ -33,6 +38,10 @@
 ## What colleagues say
 - John Chang, Senior Product Designer at Netflix: "He is the type of designer that will push beyond the brief and get to the root of the requirements to make sure his solutions aren't just bandaid fixes."
 - Amar Mehta, Sr UX Program Manager at Google: "He was always known as someone who is not only reliable, but also delivers at premium quality every time."
+- Tim Burton, VP of Marketing at Bizagi: "He is a 'triple threat' with the top design skills to deliver high quality work across a broad range of requirements, a true passion for what he does, and the communication skills to pragmatically manage projects effectively…"
+
+## Art laboratory
+- A long-standing 3D practice in Cinema 4D, now expanded with Midjourney. Cover artist for the 13th edition of Revista Avenida.
 
 ## Contact
 - LinkedIn: https://www.linkedin.com/in/mayck69/
