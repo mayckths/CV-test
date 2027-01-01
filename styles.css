@@ -240,6 +240,9 @@ main > section:not(.panel):not(.scene) { max-width: var(--max); margin-inline: a
 .lifts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px clamp(12px, 2vw, 24px); margin-top: 18px; max-width: 54ch; }
 .lifts dt { font: 600 clamp(20px, 1.8vw, 24px)/1 var(--display); letter-spacing: -0.03em; }
 .lifts dd { margin-top: 5px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.lifts.main { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }   /* the card's results as one row, in place of the single result line */
+.lifts.main dt { font-size: clamp(28px, 2.8vw, 40px); letter-spacing: -0.035em; }
+.lifts.main dd { margin-top: 8px; }
 .case-body > p.lifts-note { margin-top: 12px; font-size: 13px; line-height: 1.45; }
 .wip-tag { display: inline-block; margin-right: 8px; padding: 1px 9px; border: 1px solid var(--line-strong); border-radius: 99px; color: var(--ink); white-space: nowrap; }
 @media (min-width: 861px) { .folio .figures dt { font-size: clamp(26px, 3.1vw, 48px); } }
