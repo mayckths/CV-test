@@ -19,7 +19,7 @@ How a page moves from draft to published
 import html, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STAMP = "20270101b"                      # version stamp for styles.css; keep it in step with the pages
+STAMP = "20270101c"                      # version stamp for styles.css; keep it in step with the pages
 HOME = "../next.html"                    # the page the case pages return to
 FILL = re.compile(r"\[\[FILL:\s*(.*?)\s*(?:\|\s*(.*?)\s*)?\]\]", re.S)
 

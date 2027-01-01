@@ -1140,7 +1140,7 @@ if (document.body.classList.contains("folio") && stack && "ResizeObserver" in wi
       const left = H - r - B - R, arc = Math.PI / 2 * R, top = W - 2 * B - 2 * R;
       // The other line turns the bottom left corner: down the left edge and along the bottom, reading the right way
       // up. Here the letters stand on the outside of the bend, so their feet are near the edge and the bend is wider.
-      const Bb = 12, Rb = 38;
+      const Bb = 12, Rb = small ? 30 : 38;
       under.setAttribute("d", `M${Bb} ${r}L${Bb} ${H - Bb - Rb}A${Rb} ${Rb} 0 0 0 ${Bb + Rb} ${H - Bb}L${W - r} ${H - Bb}`);
       // The role and the client are centred on their corner: half on one edge, half on the other, the middle on the bend.
       one.tp.setAttribute("startOffset", H - Bb - Rb - r + Math.PI / 4 * Rb);
